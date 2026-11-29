@@ -35,7 +35,11 @@ export function priority(card, now, hard = false) {
   const weak = (MAX_BOX - card.box) * 10;
   const missBias = Math.min(card.wrong, 6) * 3;
   const hardBias = hard && card.box < 4 ? 8 : 0; // tricky spellings get extra airtime until mastered
-  return (due ? 100 : 0) + weak + missBias + hardBias + Math.min(overdue, 60) * 0.2;
+  // Asked in the last 10 minutes: push it back so back-to-back missions feel different (player feedback:
+  // "the missions do the same capitals every time"). Misses are due again at once, so they still return.
+  const since = (now - card.lastAt) / MIN;
+  const recent = card.seen && since < 10 ? 60 * (1 - since / 10) : 0;
+  return (due ? 100 : 0) + weak + missBias + hardBias - recent + Math.min(overdue, 60) * 0.2;
 }
 
 /**
