@@ -252,7 +252,7 @@ export function createLessons(env) {
     const groups = Object.entries(SHARED).filter(([k, g]) => g.countries.includes(c.en) && !seenShared[k]);
     for (const [k, g] of groups) {
       seenShared[k] = true;
-      root().innerHTML = `<div class="shared"><div class="shared-t">${esc(g.title)}</div><div class="shared-l">${esc(g.line)}</div><div class="shared-k"><kbd>Enter</kbd> got it</div></div>`;
+      root().innerHTML = `<div class="shared"><div class="shared-t">${esc(g.title)}</div><div class="shared-l">${esc(g.line)}</div><div class="shared-k"><span data-key=" "><kbd>Enter</kbd> got it</span></div></div>`;
       awaiting('shared'); env.lessonAnim(true);
       await env.waitKey();
       awaiting(null); env.lessonAnim(false);
