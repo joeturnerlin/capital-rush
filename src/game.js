@@ -10,23 +10,27 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const byId = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]));
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// Same test main.js uses for html.touch (computed here because this module runs before main.js's body).
-const TOUCH = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1;
-// Key hint bar. On touch screens only the Hint button shows (Return on the keyboard sends).
+// Desktop keeps the key hints. Touch players have buttons beside the answer field.
 const KEYS_BASIC = '<span class="kb-only"><kbd>Enter</kbd> send <kbd>Esc</kbd> pause</span>';
-const KEYS_HINT = '<span class="kb-only"><kbd>Enter</kbd> send</span> <span class="hint-btn" data-key="Tab"><kbd>Tab</kbd> hint</span> <span class="kb-only"><kbd>Esc</kbd> pause</span>';
+const KEYS_HINT = '<span class="kb-only"><kbd>Enter</kbd> send</span> <button type="button" class="hint-btn kb-only" data-key="Tab"><kbd>Tab</kbd> hint</button> <span class="kb-only"><kbd>Esc</kbd> pause</span>';
 const HARD = Object.fromEntries(COUNTRIES.filter((c) => c.hard).map((c) => [c.id, true]));
+const QUIZ_DATE = Date.UTC(2026, 11, 2);
+const STORAGE_NOTE = 'Progress lasts until you close or reload this page.';
 const HUES = ['#ff3d9a', '#1fb5c9', '#8a5cff', '#ff8a3d', '#2ec27e', '#e0a000'];
 class Abort extends Error {}
 class TimeUp extends Error {}
 
 export function createGame({ audio, fx, maps, fast = false }) {
   const S = store.state;
+  const TOUCH = document.documentElement.classList.contains('touch');
   const input = $('#answer'), qcard = $('#qcard');
   let screen = 'menu', sid = 0, paused = false, waiter = null, waitT = null, hintHandler = null, sel = 0, resultsActions = {}, confirmOpen = false;
   let q = { t: 0, timing: false, hint: false, combo: 1 };
-  let autoHint = null, keyGate = null, lessonAnimOn = false, lessonSkip = false, lessonSid = 0;
-  const aborters = [];
+  let autoHint = null, keyGate = null, lessonAnimOn = false, lessonSkip = false;
+  let cancelLessonGate = null;
+  let pauseStarted = 0, pausedMs = 0;
+  const playClock = () => (paused ? pauseStarted : performance.now()) - pausedMs;
+  let resultsShownAt = 0;
   let run = null; // current session info
   let scoreShown = 0, scoreTarget = 0;
   let ambient = 4;
@@ -35,6 +39,11 @@ export function createGame({ audio, fx, maps, fast = false }) {
   const skin = () => store.SKINS.find((s) => s.id === S.skin) || store.SKINS[0];
   const card = (id) => S.cards[id];
   const setCard = (id, c) => { S.cards[id] = c; };
+  const weakestSeen = () => COUNTRIES.filter((c) => card(c.id).seen).sort((a, b) => {
+    const first = card(a.id), second = card(b.id);
+    return mastery(first) - mastery(second) || second.wrong - first.wrong ||
+      first.lastAt - second.lastAt || Number(!!b.hard) - Number(!!a.hard);
+  });
 
   function show(name) {
     screen = name; $('#banner').classList.remove('go');
@@ -49,6 +58,9 @@ export function createGame({ audio, fx, maps, fast = false }) {
     $('#xp-fill').style.width = Math.round(r.pct * 100) + '%';
     $('#xp-text').textContent = r.next ? `${S.xp} / ${store.RANKS[r.i + 1].xp} XP` : `${S.xp} XP MAX`;
     $('#ready-pct').textContent = store.readiness() + '%';
+    const menuLabel = screen === 'play' ? 'Pause' : 'Menu';
+    $('#menu-label').textContent = menuLabel;
+    $('#btn-menu').setAttribute('aria-label', menuLabel);
     $('#btn-music').setAttribute('aria-pressed', String(audio.s.music));
     $('#btn-sound').setAttribute('aria-pressed', String(audio.s.sound));
     $('#p-music').textContent = audio.s.music ? 'on' : 'off'; $('#p-sound').textContent = audio.s.sound ? 'on' : 'off';
@@ -56,7 +68,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
   function banner(text, color = '#fff', ms = 1600) {
     const b = $('#banner'); b.textContent = text; b.style.color = color; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
   }
-  const refocus = () => { if (screen === 'play' && !paused && !confirmOpen) input.focus({ preventScroll: true }); };
+  const refocus = () => { if (!TOUCH && screen === 'play' && !paused && !confirmOpen) input.focus({ preventScroll: true }); };
 
   // ---------- waiting primitives ----------
   function resolveWaiter(v) { delete qcard.dataset.ready; const w = waiter; waiter = null; if (waitT) waitT.left = 0; waitT = null; w && w(v); }
@@ -72,7 +84,19 @@ export function createGame({ audio, fx, maps, fast = false }) {
   }
   const delays = [];
   const guard = (r, mySid) => { if (sid !== mySid || (r && r.abort)) throw new Abort(); if (r && r.timeup) throw new TimeUp(); };
-  function abortAll() { sid++; aborters.splice(0).forEach((f) => f()); lessons && lessons.hide(); resolveWaiter({ abort: true }); delays.splice(0).forEach((d) => d.res()); paused = false; $('#pause').hidden = true; }
+  function abortAll() {
+    sid++;
+    cancelLessonGate?.();
+    lessons.hide();
+    resolveWaiter({ abort: true });
+    delays.splice(0).forEach((d) => d.res());
+    setPause(false, { focus: false });
+    liveTarget = null; autoHint = null; hintHandler = null; q.timing = false;
+    pendingBadges.length = 0;
+    delete qcard.dataset.canHint;
+    $('#countdown').textContent = '';
+    input.disabled = false;
+  }
 
   // ---------- per-frame ----------
   function tick(dt) {
@@ -82,17 +106,28 @@ export function createGame({ audio, fx, maps, fast = false }) {
     if (q.timing) {
       q.t += dt;
       if (autoHint && !autoHint.done && !q.hintLevel && q.t > 4 && !input.value) { autoHint.done = true; lessons.letterHint(autoHint.c, 0, $('#reveal')); }
-      if (run && run.kind === 'test') $('#timer').textContent = fmtClock(run.elapsed + q.t);
-      else {
-        const frac = Math.max(0, 1 - q.t / 20);
-        $('#fuel').style.width = (frac * 100).toFixed(1) + '%'; $('#fuel').classList.toggle('low', frac < 0.35);
-        $('#fuel-pts').textContent = '+' + answerScore(q.t, { usedHint: q.hint, combo: q.combo });
-        $('#timer').textContent = q.t.toFixed(1) + 's';
+      const test = run?.kind === 'test';
+      const time = test ? fmtClock(run.elapsed + q.t) : q.t.toFixed(1) + 's';
+      if (time !== q.paintedTime) {
+        q.paintedTime = time;
+        $('#timer').textContent = time;
+        if (!test) {
+          const frac = Math.max(0, 1 - q.t / 20);
+          $('#fuel').style.width = (frac * 100).toFixed(1) + '%';
+          $('#fuel').classList.toggle('low', frac < 0.35);
+          $('#fuel-pts').textContent = '+' + answerScore(q.t, { usedHint: q.hint, combo: q.combo });
+        }
       }
     }
-    if (run && run.kind === 'blitz' && run.live) {
-      run.left -= dt; const l = Math.max(0, run.left);
-      const el = $('#q-count'); el.textContent = Math.ceil(l) + 's left'; el.style.color = l < 10 ? '#ff5a6e' : '';
+    if (run?.kind === 'blitz' && run.live) {
+      run.left -= dt;
+      const seconds = Math.max(0, Math.ceil(run.left));
+      if (seconds !== run.paintedLeft) {
+        run.paintedLeft = seconds;
+        const el = $('#q-count');
+        el.textContent = seconds + 's left';
+        el.style.color = seconds <= 10 ? '#ff9baa' : '';
+      }
       if (run.left <= 0) { run.live = false; resolveWaiter({ timeup: true }); delays.splice(0).forEach((d) => d.res()); }
     }
     if (scoreShown !== scoreTarget) {
@@ -115,23 +150,28 @@ export function createGame({ audio, fx, maps, fast = false }) {
   const afterCap = (c, label) => `<div class="after-cap"><small>${esc(label)}</small>${esc(shownCapital(c))}</div>`;
   const hideReveal = () => { $('#reveal').hidden = true; $('#reveal').innerHTML = ''; };
   // On small screens the card scrolls; keep fresh feedback in view (below the answer box).
-  const setFeedback = (html) => { $('#feedback').innerHTML = html; if (html && qcard.scrollHeight > qcard.clientHeight) qcard.scrollTop = qcard.scrollHeight; };
+  const setFeedback = (html) => {
+    $('#feedback').innerHTML = html;
+    const scroller = document.documentElement.classList.contains('kb-open') ? $('#q-scroll') : qcard;
+    if (html && scroller.scrollHeight > scroller.clientHeight) scroller.scrollTop = scroller.scrollHeight;
+  };
   function setDots(total, now, results = []) {
     const d = $('#q-dots');
     if (d.children.length !== total) d.innerHTML = '<i></i>'.repeat(total);
     [...d.children].forEach((el, i) => { el.className = i === now ? 'now' : results[i] || ''; });
   }
   function missHtml(c, g, text, title) {
-    const target = g.kind === 'near' ? g.target : shownCapital(c);
+    const target = g.kind === 'near' ? g.target : c.accept[0];
     const typedRow = g.kind === 'near' ? tiles(markTyped(text, g.ops)) : tiles(markTyped(text, []));
     const corrRow = g.kind === 'near' ? tiles(markDisplay(target, g.ops)) : tiles([...target].map((ch) => ({ ch, state: ch === ' ' ? 'sp' : '' })));
     const head = title || (g.kind === 'near' ? 'So close!' : 'Not quite');
     const cls = g.kind === 'near' ? 'near' : 'bad';
-    const tips = g.kind === 'near' ? `<div class="tip">${g.messages.map((m) => `<div>${esc(m)}</div>`).join('')}</div>` : `<div class="tip">The capital of ${esc(c.es)} is <b>${esc(shownCapital(c))}</b>.</div>`;
+    const tips = g.kind === 'near' ? `<div class="tip">${g.messages.map((m) => `<div>${esc(m)}</div>`).join('')}</div>` : `<div class="tip">Copy this spelling: <b>${esc(target)}</b>.</div>`;
     return `<div class="${target.length > 11 ? 'fb-long' : ''}"><div class="fb-title ${cls}">${head}</div><div class="row"><span class="lbl">You typed</span>${typedRow}</div><div class="row big"><span class="lbl">Correct</span>${corrRow}</div>${tips}</div>`;
   }
 
   function setupQuestion(c, cfg) {
+    delete qcard.dataset.canHint;
     const f = $('#flag'); f.textContent = c.flag; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
     $('#country-es').textContent = c.es; $('#country-en').textContent = c.es.toLowerCase() === c.en.toLowerCase() ? '' : c.en;
     qcard.dataset.id = c.id; qcard.classList.remove('good', 'bad', 'fixing');
@@ -140,7 +180,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
     lessons.hide(); hideReveal();
     setFeedback(cfg.feedback || '');
     input.value = ''; input.className = ''; input.placeholder = cfg.placeholder || 'type the capital...';
-    q = { t: 0, timing: !!cfg.timing, hint: false, combo: cfg.combo || 1 }; qcard.scrollTop = 0;
+    q = { t: 0, timing: !!cfg.timing, hint: false, combo: cfg.combo || 1 }; qcard.scrollTop = 0; $('#q-scroll').scrollTop = 0;
     $('#keyhints').innerHTML = cfg.keys || KEYS_BASIC;
     refocus();
   }
@@ -180,48 +220,76 @@ export function createGame({ audio, fx, maps, fast = false }) {
       input.classList.toggle('pre-bad', n.length > 0 && !liveTarget.some((a) => normalize(a).startsWith(n)));
     }
   });
-  // Android soft keyboards report letters as 'Unidentified' on keydown. Lesson gates (fill the holes,
-  // chant) read single keys, so for those keyboards replay the typed characters from the input event.
-  let gateBefore = null;
+  // Soft keyboards, dictation and paste may deliver text without a usable keydown.
+  // Replay the committed text and keep the value produced by the lesson gate.
+  let gateValue = '';
+  function applyGateText(text) {
+    input.value = gateValue;
+    for (const key of text) keyGate({ key });
+    gateValue = input.value;
+  }
   input.addEventListener('input', (e) => {
-    if (gateBefore === null || !keyGate) { gateBefore = null; return; }
-    const typed = e.data || '', before = gateBefore; gateBefore = null;
-    let used = false;
-    for (const ch of typed) if (keyGate({ key: ch, preventDefault() {}, stopPropagation() {} })) used = true;
-    if (used) input.value = before;
+    if (!keyGate || e.isComposing) return;
+    if (input.value !== gateValue) {
+      const text = e.inputType?.startsWith('delete') ? '' : e.data ??
+        (input.value.startsWith(gateValue) ? input.value.slice(gateValue.length) : input.value);
+      applyGateText(text);
+    }
+    e.stopImmediatePropagation();
   }, true);
+  input.addEventListener('compositionend', (e) => {
+    if (keyGate && input.value !== gateValue) applyGateText(e.data);
+  });
   input.addEventListener('keydown', (e) => {
-    if (paused) { return; }
-    if (keyGate && (e.key === 'Unidentified' || e.keyCode === 229)) { gateBefore = input.value; return; }
-    if (keyGate && keyGate(e)) { e.preventDefault(); e.stopPropagation(); return; }
+    if (paused || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.repeat && (e.key === 'Enter' || e.key === 'Escape' || e.key === 'Tab')) {
+      e.preventDefault(); e.stopPropagation(); return;
+    }
+    if (e.key === 'Unidentified' || e.keyCode === 229) return;
+    if (keyGate && keyGate(e)) {
+      gateValue = input.value;
+      e.preventDefault(); e.stopPropagation(); return;
+    }
     if (lessonAnimOn && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); lessonSkip = true; resolveWaiter({ skip: true }); return; }
     if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (paused) return; if (waiter) resolveWaiter({ text: input.value }); }
-    else if (e.key === 'Tab') { e.preventDefault(); if (!paused && hintHandler) hintHandler(); }
-  });
-  input.addEventListener('blur', () => setTimeout(refocus, 0));
-  document.addEventListener('click', (e) => {
-    if (screen !== 'play' || e.target.closest('.chip')) return;
-    if (lessonAnimOn && e.target.closest('#lesson')) { lessonSkip = true; resolveWaiter({ skip: true }); }
-    refocus();
+    else if (e.key === 'Tab' && !e.shiftKey && hintHandler) {
+      e.preventDefault(); hintHandler();
+    }
   });
 
   const lessons = createLessons({
-    $, audio, fx, input, fast,
+    $, audio, fx, input, fast, shuffle,
     wait: (ms) => wait(ms), skipped: () => lessonSkip, skipClear: () => { lessonSkip = false; },
-    lessonAnim: (on) => { lessonAnimOn = on; if (on) lessonSkip = false; input.placeholder = on ? (TOUCH ? 'watch and listen... (tap to skip)' : 'watch and listen... (Space skips ahead)') : 'type...'; },
-    setKeyGate: (f) => { keyGate = f; }, setPrompt: (t) => { $('#q-prompt').textContent = t; },
-    abortPromise: () => new Promise((res) => aborters.push(res)), guardNow: () => { if (sid !== lessonSid) throw new Abort(); },
-    aborted: () => sid !== lessonSid, paused: () => paused,
+    lessonAnim: (on) => {
+      lessonAnimOn = on;
+      $('#lesson').toggleAttribute('data-anim', on);
+      if (on) lessonSkip = false;
+      input.placeholder = on ? 'watch and listen...' : 'type...';
+    },
+    setKeyGate: (f) => { keyGate = f; gateValue = input.value; }, setPrompt: (t) => { $('#q-prompt').textContent = t; },
+    waitGate: async (complete) => {
+      const my = sid;
+      let cancel;
+      const abort = new Promise((resolve) => { cancel = resolve; });
+      cancelLessonGate = cancel;
+      try { await Promise.race([complete, abort]); guard(null, my); }
+      finally { if (cancelLessonGate === cancel) cancelLessonGate = null; }
+    },
+    checkpoint: () => { const my = sid; return () => guard(null, my); },
+    paused: () => paused, playClock,
     waitKey: async () => { const my = sid; const r = await nextSubmit(); guard(r, my); },
     typeWhole: async (c) => {
-      const my = sid; liveTarget = c.accept; input.value = ''; input.className = ''; refocus();
+      const my = sid;
+      const accepted = [M[c.id].capital];
+      liveTarget = accepted; input.value = ''; input.className = ''; refocus();
       for (;;) {
         const r = await nextSubmit(); guard(r, my);
-        const t = (r.text || '').trim(); if (!t) continue;
-        const gg = grade(t, c.accept); if (gg.ok) break;
+        const t = (r.text || '').trim(); if (!normalize(t)) continue;
+        const gg = grade(t, accepted); if (gg.ok) break;
         onMiss(c, gg, t, 'Almost! Try again'); input.value = ''; input.className = '';
       }
-      liveTarget = null; audio.unlock(); fx.burst(...caretXY(), { n: 20, speed: 380 }); setFeedback('');
+      liveTarget = null; audio.unlock(); fx.burst(...caretXY(), { n: 20, speed: 380 });
+      maps.play.clearStamp(); input.value = ''; setFeedback('');
     },
   });
   // ---------- the question loop ----------
@@ -230,20 +298,31 @@ export function createGame({ audio, fx, maps, fast = false }) {
     setupQuestion(c, { ...cfg, timing: cfg.timing !== false });
     liveTarget = cfg.copy ? c.accept : null;
     hintHandler = cfg.hintOK ? () => {
-      q.hint = true; q.hintLevel = Math.min(2, (q.hintLevel || 0) + 1); lessons.letterHint(c, q.hintLevel, $('#reveal')); audio.unlock();
-      $('#q-prompt').textContent = q.hintLevel === 1 ? `First letters (points halved). ${TOUCH ? 'Hint' : 'Tab'} again for the tricky letters.` : 'Tricky letters shown. You fill in the rest!';
+      q.hint = true; q.paintedTime = null; q.hintLevel = Math.min(2, (q.hintLevel || 0) + 1); lessons.letterHint(c, q.hintLevel, $('#reveal')); audio.unlock();
+      const first = cfg.mode === 'learn' ? 'First letters.' : 'First letters (points halved).';
+      $('#q-prompt').textContent = q.hintLevel === 1 ? `${first} ${TOUCH ? 'Hint' : 'Tab'} again for the tricky letters.` : 'Tricky letters shown. You fill in the rest!';
     } : null;
     autoHint = cfg.hintOK ? { c, done: false } : null;
-    if (cfg.hintOK) $('#keyhints').innerHTML = KEYS_HINT;
+    if (cfg.hintOK) {
+      $('#keyhints').innerHTML = KEYS_HINT;
+      qcard.dataset.canHint = '1';
+    }
+    function finish() {
+      q.timing = false; liveTarget = null; hintHandler = null; autoHint = null;
+      delete qcard.dataset.canHint;
+    }
     for (;;) {
       const r = await nextSubmit(); guard(r, mySid);
       const text = (r.text || '').trim();
-      if (!text) { input.classList.remove('jiggle'); void input.offsetWidth; input.classList.add('jiggle'); continue; }
       const g = grade(text, c.accept);
-      if (g.ok) { q.timing = false; liveTarget = null; hintHandler = null; return { ok: true, secs: q.t, hint: q.hint, text }; }
-      if (cfg.mode === 'test') { q.timing = false; return { ok: false, text, g }; }
+      if (g.kind === 'empty') {
+        input.classList.remove('jiggle'); void input.offsetWidth; input.classList.add('jiggle');
+        setFeedback('<div class="tip">Type your answer first.</div>');
+        continue;
+      }
+      if (g.ok) { finish(); return { ok: true, secs: q.t, hint: q.hint, text }; }
       if (cfg.copy) { onMiss(c, g, text); input.select(); continue; }
-      q.timing = false; liveTarget = null; hintHandler = null;
+      finish();
       return { ok: false, text, g };
     }
   }
@@ -258,34 +337,35 @@ export function createGame({ audio, fx, maps, fast = false }) {
   /** After a miss: retype with the answer on screen, then once more from memory. */
   async function fixDrill(c, g, text, { memory = true } = {}) {
     const mySid = sid;
-    onMiss(c, g, text); qcard.classList.add('fixing');
-    hideReveal(); hintHandler = null; autoHint = null; showPictureHint(c, 2);
-    $('#q-prompt').textContent = 'Fix it: type the correct spelling (yellow = the tricky letters)';
+    qcard.classList.add('fixing');
     $('#keyhints').innerHTML = KEYS_BASIC;
-    liveTarget = c.accept; input.value = ''; input.className = ''; refocus();
-    for (;;) {
-      const r = await nextSubmit(); guard(r, mySid);
-      const t = (r.text || '').trim(); if (!t) continue;
-      const gg = grade(t, c.accept);
-      if (gg.ok) break;
-      onMiss(c, gg, t, 'Almost! Try again');
-      input.value = ''; input.className = '';
+    let copying = true;
+    function showCorrection(result, typed, title) {
+      copying = true;
+      liveTarget = c.accept;
+      $('#q-prompt').textContent = 'Fix it: copy the correct spelling.';
+      if (result.kind === 'near' && result.target !== c.accept[0]) hideReveal();
+      else showPictureHint(c, 2);
+      onMiss(c, result, typed, title);
     }
-    audio.unlock(); fx.confetti(...caretXY(), 20);
-    if (!memory) { liveTarget = null; return; }
-    // stage 2: from memory, silly story only
-    const m = M[c.id];
-    liveTarget = null; input.value = ''; input.className = ''; hideReveal();
-    $('#q-prompt').textContent = 'Locked in! Now once more from memory:';
-    setFeedback(`<div class="fb-title neutral">Memory trick</div>${storyHtml(m)}`);
+    showCorrection(g, text);
+    refocus();
     for (;;) {
-      const r = await nextSubmit(); guard(r, mySid);
-      const t = (r.text || '').trim(); if (!t) continue;
-      const gg = grade(t, c.accept);
-      if (gg.ok) break;
-      onMiss(c, gg, t, 'Peek, then try again');
       input.value = ''; input.className = '';
+      const r = await nextSubmit(); guard(r, mySid);
+      const t = (r.text || '').trim(); if (!normalize(t)) continue;
+      const result = grade(t, c.accept);
+      if (!result.ok) {
+        showCorrection(result, t, 'Almost! Try again');
+        continue;
+      }
+      if (!copying || !memory) break;
+      audio.unlock(); fx.confetti(...caretXY(), 20);
+      copying = false;
+      liveTarget = null; hideReveal(); maps.play.clearStamp(); setFeedback('');
+      $('#q-prompt').textContent = 'Now spell it once from memory.';
     }
+    liveTarget = null;
     audio.unlock(); fx.burst(...caretXY(), { n: 30, speed: 420 });
   }
 
@@ -319,7 +399,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
         const id = pickNext(S.cards, COUNTRIES.map((c) => c.id), Date.now(), { recent: run.recent, retry: run.retry, hard: HARD, avoid: run.recent });
         run.retry = run.retry.filter((x) => x !== id); run.recent.push(id);
         const c = byId[id];
-        if (!card(id).seen) {
+        if (!blitz && !card(id).seen) {
           setMeters('none'); $('#q-count').textContent = 'New one!';
           await lesson(c, { short: true });
           setMeters('score');
@@ -331,7 +411,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
         if (res.ok) {
           const pts = answerScore(res.secs, { usedHint: res.hint, combo: mult });
           run.score += pts; scoreTarget = run.score; run.streak++; run.correct++; run.best = Math.max(run.best, run.streak);
-          const cur = card(id); const next = review(cur, true, Date.now()); setCard(id, next);
+          const cur = card(id); const next = review(cur, true, Date.now(), { hinted: res.hint }); setCard(id, next);
           run.results[run.asked - 1] = 'ok'; if (!blitz) setDots(run.total, run.asked, run.results);
           updateCombo();
           const milestone = run.streak % 3 === 0;
@@ -344,19 +424,23 @@ export function createGame({ audio, fx, maps, fast = false }) {
           S.stats.maxStreak = Math.max(S.stats.maxStreak, run.streak);
           if (run.streak === 5 && store.award('streak5')) toastBadge('streak5');
           if (run.streak === 10 && store.award('streak10')) toastBadge('streak10');
+          if (run.streak === 21 && store.award('streak21')) toastBadge('streak21');
           if (store.award('first')) toastBadge('first');
-          await wait(blitz ? 750 : 1700);
         } else {
           if (run.streak >= 3) { fx.float(innerWidth * 0.7, innerHeight * 0.4, 'Streak lost', 'bad'); }
           run.streak = 0; updateCombo(); run.missed[id] = (run.missed[id] || 0) + 1;
           setCard(id, review(card(id), false, Date.now())); run.results[run.asked - 1] = 'no';
           if (!blitz) { setDots(run.total, run.asked, run.results); if (!run.retry.includes(id)) run.retry.push(id); }
           if (blitz) run.left = Math.max(0, run.left - 5);
-          await fixDrill(c, res.g, res.text, { memory: !blitz });
-          if (blitz) fx.float(innerWidth * 0.7, innerHeight * 0.3, '-5s', 'bad');
         }
         S.stats.answered++; if (res.ok) S.stats.correct++;
         store.save(); refreshHud();
+        if (res.ok) {
+          await wait(blitz ? 750 : 1700);
+        } else {
+          await fixDrill(c, res.g, res.text, { memory: !blitz });
+          if (blitz) fx.float(innerWidth * 0.7, innerHeight * 0.3, '-5s', 'bad');
+        }
       }
     } catch (e) { if (e instanceof Abort) return; if (!(e instanceof TimeUp)) throw e; }
     if (sid !== mySid) return;
@@ -368,7 +452,6 @@ export function createGame({ audio, fx, maps, fast = false }) {
     const prevBest = blitz ? S.best.blitz : S.best.practice;
     if (newBest) { blitz ? (S.best.blitz = run.score) : (S.best.practice = run.score); }
     if (blitz) S.best.blitzCount = Math.max(S.best.blitzCount, run.correct);
-    if (run.streak >= 21 && store.award('streak21')) toastBadge('streak21');
     if (blitz && run.correct >= 15 && store.award('blitz15')) toastBadge('blitz15');
     finishCommon(); const up = grantXp(xp);
     store.save(); fx.confetti(innerWidth / 2, innerHeight * 0.3, 80); audio.fanfare(false);
@@ -376,11 +459,21 @@ export function createGame({ audio, fx, maps, fast = false }) {
   }
   async function countdown(mySid) {
     const el = $('#countdown');
+    maps.play.setOverview(pinList());
+    q.timing = false;
+    $('#country-en').textContent = '';
+    $('#q-prompt').textContent = 'Get ready to spell!';
+    $('#q-count').textContent = '60s left';
+    $('#q-count').style.color = '';
+    $('#map-city').textContent = '';
+    hideReveal(); setFeedback('');
+    input.value = ''; input.disabled = true;
     for (const t of ['3', '2', '1', 'GO!']) {
       el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); audio.tick(); fx.shake(4, 200);
       await wait(700, { skippable: false }); guard(null, mySid);
     }
     el.textContent = '';
+    input.disabled = false;
   }
 
   // ---------- Wednesday Test ----------
@@ -426,9 +519,8 @@ export function createGame({ audio, fx, maps, fast = false }) {
 
   /** First meeting: the three mnemonic channels (Tall Tale, Letter Picture, Beat Chant), each ending with typing. */
   async function lesson(c, { short = false } = {}) {
-    lessonSid = sid;
     setupQuestion(c, { prompt: short ? 'New capital! Watch the story, then rebuild it:' : 'New capital! Three ways to remember it: story, picture, chant.', timing: false });
-    input.placeholder = 'watch and listen... (Space skips ahead)';
+    input.placeholder = 'watch and listen...';
     S.sharedSeen = S.sharedSeen || {};
     await lessons.run(c, { short, seenShared: S.sharedSeen });
     input.placeholder = 'type it...';
@@ -448,7 +540,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
     setMeters('none'); $('#q-dots').style.display = ''; $('#q-count').style.color = '';
     // Short sessions: up to 6 capitals per Learn (new ones first, then the weakest), in groups of 3.
     const unseen = shuffle(COUNTRIES.filter((c) => !card(c.id).seen).map((c) => c.id));
-    const weakest = COUNTRIES.filter((c) => card(c.id).seen).sort((a, b) => mastery(card(a.id)) - mastery(card(b.id))).map((c) => c.id);
+    const weakest = weakestSeen().map((c) => c.id);
     const order = (unseen.length ? unseen : weakest).slice(0, 6); const total = order.length;
     const groups = []; for (let i = 0; i < order.length; i += 3) groups.push(order.slice(i, i + 3));
     const done = []; let n = 0;
@@ -467,11 +559,13 @@ export function createGame({ audio, fx, maps, fast = false }) {
           const c = byId[id];
           $('#q-count').textContent = 'Recall';
           const res = await ask(c, { mode: 'learn', timing: false, hintOK: true, prompt: TOUCH ? 'From memory! (Hint button if stuck)' : 'From memory! (Tab = hint)', placeholder: 'type it...' });
+          setCard(id, review(card(id), res.ok, Date.now(), { hinted: res.hint }));
+          store.save(); refreshHud();
           if (res.ok) {
-            setCard(id, review(card(id), true, Date.now())); celebrate(c, 0);
-            setFeedback(`<div class="fb-title good">Yes!</div>${afterCap(c, 'The capital of ' + c.es + ' is')}`); await wait(1000);
-          } else { setCard(id, review(card(id), false, Date.now())); await fixDrill(c, res.g, res.text); }
-          store.save();
+            celebrate(c, 0);
+            setFeedback(`<div class="fb-title good">Yes!</div>${afterCap(c, 'The capital of ' + c.es + ' is')}`);
+            await wait(1000);
+          } else await fixDrill(c, res.g, res.text);
         }
       }
     } catch (e) { if (e instanceof Abort) return; throw e; }
@@ -496,15 +590,19 @@ export function createGame({ audio, fx, maps, fast = false }) {
     refreshHud();
   }
   function showResults(r) {
-    show('results'); const box = $('#results'); const badges = pendingBadges.splice(0);
+    show('results'); resultsShownAt = performance.now();
+    const box = $('#results'); const badges = pendingBadges.splice(0);
     let h = '';
     const statsHtml = (arr) => `<div class="res-stats">${arr.map(([v, l, cls]) => `<div class="stat ${cls || ''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
     const acts = {};
     if (r.kind === 'test') {
       const pct = r.score / r.total;
-      const msg = pct === 1 ? 'PERFECT. Every capital, spelled right!' : pct >= 0.9 ? 'Awesome! Almost flawless.' : pct >= 0.7 ? 'Solid. Fix the misses and you are there.' : 'Good start. The misses below are your homework.';
+      const msg = pct === 1 ? (r.retry ? 'You fixed every miss.' : 'PERFECT. Every capital, spelled right!') :
+        pct >= 0.9 ? 'Almost there!' : 'Practice the spellings below, then retry them.';
       h += `<div class="res-title">${r.retry ? 'RETRY RESULT' : 'WEDNESDAY TEST RESULT'}</div><div class="res-big" id="res-score" data-score="${r.score}" data-total="${r.total}">${r.score} / ${r.total}</div><div class="res-sub">${msg}</div>`;
-      h += statsHtml([[fmtClock(r.elapsed), 'time'], ['+' + r.xp, 'XP'], [r.retry ? '-' : S.best.test + ' / 21', 'best score', r.newBest ? 'new' : '']]);
+      const stats = [[fmtClock(r.elapsed), 'time'], ['+' + r.xp, 'XP']];
+      if (!r.retry) stats.push([S.best.test + ' / 21', 'best score', r.newBest ? 'new' : '']);
+      h += statsHtml(stats);
       if (r.missedList.length) {
         h += '<div class="misses">' + r.missedList.map((m) => { const c = byId[m.id]; return `<div class="miss"><span class="f">${c.flag}</span><div><div class="c">${esc(shownCapital(c))}</div><div class="w">${esc(c.es)} · you wrote <s>${esc(m.typed)}</s></div></div></div>`; }).join('') + '</div>';
         acts.retry = r.missedList.map((m) => m.id);
@@ -521,8 +619,10 @@ export function createGame({ audio, fx, maps, fast = false }) {
     }
     if (r.up) h += `<div class="res-badges"><div class="badge-pop" style="background:linear-gradient(120deg,#ffb100,#ff3d9a)">RANK UP: ${esc(r.up.rank)}${r.up.skin ? ' · new rocket: ' + esc(r.up.skin.name) : ''}</div></div>`;
     if (badges.length) h += `<div class="res-badges">${badges.map((b) => `<div class="badge-pop">${esc(store.BADGES[b][0])}</div>`).join('')}</div>`;
-    h += `<div class="res-actions"><span data-key="Enter"><kbd>Enter</kbd> ${r.kind === 'test' ? 'test again' : r.kind === 'learn' ? (r.left ? 'learn the next ones' : 'start a mission') : 'go again'}</span>${acts.retry ? '<span data-key="r"><kbd>R</kbd> retry just the misses</span>' : ''}<span data-key="Escape"><kbd>Esc</kbd> menu</span></div>`;
+    h += `<div class="res-actions"><button type="button" data-key="Enter"><kbd>Enter</kbd> ${r.kind === 'test' ? 'test again' : r.kind === 'learn' ? (r.left ? 'learn the next ones' : 'start a mission') : 'go again'}</button>${acts.retry ? '<button type="button" data-key="r"><kbd>R</kbd> retry just the misses</button>' : ''}<button type="button" data-key="Escape"><kbd>Esc</kbd> menu</button></div>`;
+    if (!store.canSave()) h += `<div class="res-sub">${STORAGE_NOTE}</div>`;
     box.innerHTML = h;
+    box.scrollTop = 0;
     if (r.up) { audio.levelUp(); }
     resultsActions = {
       again: () => (r.kind === 'test' ? showCram(true) : r.kind === 'learn' ? (r.left ? runLearn() : runMission('practice')) : runMission(r.kind)),
@@ -534,7 +634,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
     show('cram'); audio.setScene('menu');
     $('#cram').innerHTML = `<div class="res-title" style="text-align:center">${forTest ? 'LAST LOOK BEFORE THE TEST' : 'CRAM SHEET'}</div>
       <div class="cram-grid">${COUNTRIES.map((c) => `<div class="cc"><span class="f">${c.flag}</span><div><div class="cn">${esc(c.es)}</div><div class="ct">${esc(shownCapital(c))}</div><div class="cm">${esc(M[c.id].chunks.map((w) => w.join(' · ')).join('  /  '))}</div></div></div>`).join('')}</div>
-      <div class="res-actions">${forTest ? '<span data-key="Enter"><kbd>Enter</kbd> start the test (no hints!)</span>' : ''}<span data-key="Escape"><kbd>Esc</kbd> ${forTest ? 'back to menu' : 'back'}</span></div>`;
+      <div class="res-actions">${forTest ? '<button type="button" data-key="Enter"><kbd>Enter</kbd> start the test (no hints!)</button>' : ''}<button type="button" data-key="Escape"><kbd>Esc</kbd> ${forTest ? 'back to menu' : 'back'}</button></div>`;
     cramTest = !!forTest;
   }
   let cramTest = false;
@@ -549,7 +649,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
     const rk = store.rankIndex();
     $('#hangar').innerHTML = store.SKINS.map((s, i) => {
       const locked = rk < s.rank;
-      return `<button type="button" class="ship ${s.id === S.skin ? 'sel' : ''} ${locked ? 'locked' : ''}" data-skin="${s.id}" tabindex="-1"><kbd>${i + 1}</kbd>${shipSvg(s)}<b>${s.name}</b><small>${locked ? 'Rank: ' + store.RANKS[s.rank].name : s.id === S.skin ? 'equipped' : 'ready'}</small></button>`;
+      return `<button type="button" class="ship ${s.id === S.skin ? 'sel' : ''} ${locked ? 'locked' : ''}" data-skin="${s.id}"><kbd>${i + 1}</kbd>${shipSvg(s)}<b>${s.name}</b><small>${locked ? 'Rank: ' + store.RANKS[s.rank].name : s.id === S.skin ? 'equipped' : 'ready'}</small></button>`;
     }).join('');
     $('#badges').innerHTML = Object.entries(store.BADGES).map(([id, [n, d]]) => `<span class="bdg ${S.badges[id] ? 'on' : ''}" title="${esc(d)}">${esc(n)}</span>`).join('');
   }
@@ -572,15 +672,19 @@ export function createGame({ audio, fx, maps, fast = false }) {
     const seen = COUNTRIES.filter((c) => card(c.id).seen).length;
     const rd = store.readiness();
     $('#menu-badge').textContent = `${COUNTRIES.filter((c) => mastery(card(c.id)) >= 4).length} / 21 mastered`;
-    const weak = COUNTRIES.filter((c) => card(c.id).seen).sort((a, b) => mastery(card(a.id)) - mastery(card(b.id)) || card(b.id).wrong - card(a.id).wrong).slice(0, 3);
+    const weak = weakestSeen().slice(0, 3);
     let plan;
-    if (seen === 0) plan = '<b>Start with Learn.</b> Seven short rounds and you will have met all 21.';
+    if (seen === 0) plan = '<b>Start with Learn.</b> Meet a few capitals at a time, then try a Mission.';
     else if (seen < 21) plan = `You have met <b>${seen}</b> of 21. Finish <b>Learn</b>, then hit a Mission.`;
     else if (rd < 80) plan = `Next up: <b>Mission</b>. Tricky right now: <b>${weak.map((c) => esc(shownCapital(c))).join(', ')}</b>.`;
     else plan = `Ready for the real thing. Try the <b>Wednesday Test</b>${S.best.test ? ' and beat ' + S.best.test + ' / 21' : ''}.`;
-    const dTo = (3 - new Date().getDay() + 7) % 7;
-    const when = dTo === 0 ? 'Quiz day is <b>TODAY</b>.' : dTo === 1 ? 'Quiz is <b>tomorrow</b>.' : `Quiz in <b>${dTo} days</b>.`;
-    $('#plan').innerHTML = `${when} ${plan}`;
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = (QUIZ_DATE - today) / 86_400_000;
+    const when = days < 0 ? 'Quiz day was <b>Dec 2</b>.' :
+      days === 0 ? 'Quiz day is <b>TODAY</b>.' :
+      days === 1 ? 'Quiz is <b>tomorrow</b>.' : `Quiz in <b>${days} days</b>.`;
+    $('#plan').innerHTML = `${when} ${plan}${store.canSave() ? '' : `<p>${STORAGE_NOTE}</p>`}`;
     const unseenN = COUNTRIES.filter((c) => !card(c.id).seen).length;
     $('#learn-sub').textContent = unseenN === 21 ? 'Meet the capitals with silly memory tricks' : unseenN ? `${21 - unseenN} of 21 met. Meet the next ${Math.min(6, unseenN)}.` : 'All 21 met. Replay the trickiest ones.';
     $('#test-sub').textContent = S.best.test ? `All 21. No hints. One try. Best: ${S.best.test} / 21` : 'All 21. No hints. One try each.';
@@ -602,24 +706,46 @@ export function createGame({ audio, fx, maps, fast = false }) {
   }
 
   // ---------- pause / global keys ----------
-  function setPause(on) {
-    paused = on; $('#pause').hidden = !on; if (on) { input.blur(); refreshHud(); } else refocus();
+  function setPause(on, { focus = true } = {}) {
+    if (paused === on) return;
+    if (on) pauseStarted = performance.now();
+    else pausedMs += performance.now() - pauseStarted;
+    paused = on;
+    audio.setPaused(on);
+    $('#pause').hidden = !on;
+    $('#stage').inert = on; $('#hud').inert = on;
+    if (on) {
+      input.blur(); refreshHud();
+      $('#pause [data-key="Enter"]').focus({ preventScroll: true });
+    } else if (focus) refocus();
+  }
+  function setConfirm(on) {
+    confirmOpen = on; $('#confirm').hidden = !on;
+    $('#stage').inert = on; $('#hud').inert = on;
+    (on ? $('#confirm [data-key="n"]') : $('#btn-reset')).focus({ preventScroll: true });
   }
   function toggleMusic() { audio.s.music = !audio.s.music; audio.ensure(); audio.applyToggles(); persistSettings(); refreshHud(); }
   function toggleSound() { audio.s.sound = !audio.s.sound; audio.ensure(); audio.applyToggles(); persistSettings(); refreshHud(); audio.unlock(); }
   function persistSettings() { if (audio.s === S.settings) store.save(); }
 
   document.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    audio.ensure();
+    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
-    if (confirmOpen) {
-      if (k === 'y' || k === 'Y') { store.reset(); confirmOpen = false; $('#confirm').hidden = true; showPassport(); refreshHud(); } else if (k === 'n' || k === 'N' || k === 'Escape') { confirmOpen = false; $('#confirm').hidden = true; }
+    if (e.repeat && (k.length !== 1 || screen !== 'play' || paused || confirmOpen)) {
       e.preventDefault(); return;
     }
+    if ((k === 'Enter' || k === ' ') && e.target instanceof Element && e.target.closest('button')) return;
+    audio.ensure();
+    if (confirmOpen) {
+      if (k === 'y' || k === 'Y') { store.reset(); setConfirm(false); showPassport(); refreshHud(); }
+      else if (k === 'n' || k === 'N' || k === 'Escape') setConfirm(false);
+      if (k !== 'Tab') e.preventDefault();
+      return;
+    }
     if (paused) {
-      if (k === 'Enter' || k === 'Escape') setPause(false); else if (k === 'm' || k === 'M') toggleMusic(); else if (k === 's' || k === 'S') toggleSound(); else if (k === 'q' || k === 'Q') { setPause(false); showMenu(); }
-      e.preventDefault(); return;
+      if (k === 'Enter' || k === 'Escape') setPause(false); else if (k === 'm' || k === 'M') toggleMusic(); else if (k === 's' || k === 'S') toggleSound(); else if (k === 'q' || k === 'Q') showMenu();
+      if (k !== 'Tab') e.preventDefault();
+      return;
     }
     if (screen === 'play') {
       if (k === 'Escape') { e.preventDefault(); setPause(true); return; }
@@ -632,11 +758,15 @@ export function createGame({ audio, fx, maps, fast = false }) {
       else if (k === 'Enter') { e.preventDefault(); startMode(document.querySelectorAll('.mode')[sel].dataset.mode); }
       else if (k === 'c' || k === 'C') showCram(false); else if (k === 'm' || k === 'M') toggleMusic(); else if (k === 's' || k === 'S') toggleSound();
     } else if (screen === 'results') {
-      if (k === 'Enter') { e.preventDefault(); resultsActions.again && resultsActions.again(); } else if ((k === 'r' || k === 'R') && resultsActions.retry) { e.preventDefault(); resultsActions.retry(); } else if (k === 'Escape') showMenu();
+      if (k === 'Enter') {
+        e.preventDefault();
+        // Keep a second Return from the final answer on the results screen.
+        if (!e.isTrusted || performance.now() - resultsShownAt >= 350) resultsActions.again?.();
+      } else if ((k === 'r' || k === 'R') && resultsActions.retry) { e.preventDefault(); resultsActions.retry(); } else if (k === 'Escape') showMenu();
     } else if (screen === 'cram') {
       if (k === 'Enter' && cramTest) { e.preventDefault(); runTest(COUNTRIES.map((c) => c.id)); } else if (k === 'Escape') showMenu();
     } else if (screen === 'passport') {
-      if (k === 'Escape') showMenu(); else if (k >= '1' && k <= '7') equip(+k - 1); else if (k === 'x' || k === 'X') { confirmOpen = true; $('#confirm').hidden = false; }
+      if (k === 'Escape') showMenu(); else if (k >= '1' && k <= '7') equip(+k - 1); else if (k === 'x' || k === 'X') setConfirm(true);
     }
   });
 
@@ -644,16 +774,21 @@ export function createGame({ audio, fx, maps, fast = false }) {
   $('#btn-music').addEventListener('click', () => { toggleMusic(); refocus(); });
   $('#btn-sound').addEventListener('click', () => { toggleSound(); refocus(); });
   $('#btn-menu').addEventListener('click', () => { if (screen === 'play') setPause(!paused); else showMenu(); });
-  $('#btn-reset').addEventListener('click', () => { confirmOpen = true; $('#confirm').hidden = false; });
+  $('#btn-reset').addEventListener('click', () => setConfirm(true));
   $('#hangar').addEventListener('click', (e) => { const b = e.target.closest('.ship'); if (b) equip(store.SKINS.findIndex((s) => s.id === b.dataset.skin)); });
-  // Tap a key label (iPad has no Enter/Esc/Tab on screen) = press that key.
+  $('#inputwrap').addEventListener('pointerdown', (e) => {
+    if (document.activeElement === input && e.target.closest('button')) e.preventDefault();
+  });
+  // Route buttons and shortcuts through the same game actions.
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-key]'); if (!t) return;
     if (t.dataset.key === 'Tab') { if (!paused && hintHandler) hintHandler(); refocus(); return; }
-    // Space goes through the answer box (lesson skip lives there); Enter/Esc/letters go to the page handler.
-    (t.dataset.key === ' ' ? input : document).dispatchEvent(new KeyboardEvent('keydown', { key: t.dataset.key, bubbles: true, cancelable: true }));
+    const key = t.dataset.key;
+    const target = screen === 'play' && !paused && (key === 'Enter' || key === ' ') ? input : document;
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    if (t.id === 'touch-send') input.focus({ preventScroll: true });
   });
   $('#brand').addEventListener('click', () => { if (screen !== 'play') showMenu(); });
 
-  return { tick, showMenu, refreshHud, get screen() { return screen; } };
+  return { tick, showMenu, refreshHud, pause: () => { if (screen === 'play' && !paused) setPause(true); }, get screen() { return screen; } };
 }

@@ -78,7 +78,9 @@ export class FX {
       b.strokeStyle = g; b.lineWidth = 2; b.beginPath(); b.moveTo(x, y); b.lineTo(x + 110 * (1 - k), y - 58 * (1 - k)); b.stroke();
       return true;
     });
-    // particles
+    // Clear the last frame once after the particles expire.
+    if (!this.parts.length && !this.particlesDrawn) return;
+    this.particlesDrawn = this.parts.length > 0;
     f.clearRect(0, 0, w, h);
     f.globalCompositeOperation = 'lighter';
     this.parts = this.parts.filter((p) => {

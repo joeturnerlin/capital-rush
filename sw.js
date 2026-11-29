@@ -1,22 +1,40 @@
-// Offline cache for the home-screen app. Serves from cache first, refreshes the cache in the background,
-// so a new version shows up the next time the app is opened. Bump VERSION to drop old caches.
-const VERSION = 'capital-rush-v2';
+// The deploy script stamps VERSION from the runtime files. A waiting worker keeps
+// a complete new release ready without changing the files under an open game.
+const VERSION = 'capital-rush-deploy-b32f5dae2e11225364b87db31bac1d6b6f7aaec6d32ba1c4e3a32724e3633447';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'mnemonics/mnemonics.json',
   'src/main.js', 'src/game.js', 'src/lesson.js', 'src/audio.js', 'src/fx.js', 'src/map.js', 'src/matcher.js',
   'src/mnem.js', 'src/voice.js', 'audio/voice/index.json', 'src/scheduler.js', 'src/store.js', 'src/data/capitals.js', 'vendor/data/world.js',
   'vendor/fonts/fredoka-latin-500-normal.woff2', 'vendor/fonts/fredoka-latin-700-normal.woff2', 'vendor/fonts/lilita-one-latin-400-normal.woff2',
-  'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 ];
-self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+const scopeSuffix = ':' + self.registration.scope;
+const cacheName = VERSION + scopeSuffix;
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(cacheName).then((cache) =>
+    cache.addAll(FILES.map((file) => new Request(new URL(file, self.registration.scope), { cache: 'reload' })))));
 });
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.open(VERSION).then(async (cache) => {
-    const hit = await cache.match(e.request, { ignoreSearch: true });
-    const fresh = fetch(e.request).then((r) => { if (r.ok) cache.put(e.request, r.clone()); return r; }).catch(() => hit);
-    return hit || fresh;
-  }));
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key === 'capital-rush-v1' || key === 'capital-rush-v2' || (key !== cacheName && key.startsWith('capital-rush-') && key.endsWith(scopeSuffix))) {
+        await caches.delete(key);
+      }
+    }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(cacheName);
+    const hit = await cache.match(request, { ignoreSearch: true });
+    if (hit) return hit;
+    const response = await fetch(request);
+    // Recorded voice lines are cached the first time they play, so they work offline afterwards.
+    if (response.ok && request.url.includes('/audio/voice/')) cache.put(request, response.clone());
+    return response;
+  })());
 });

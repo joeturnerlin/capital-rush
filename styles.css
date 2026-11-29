@@ -16,7 +16,7 @@ html, body { margin: 0; height: 100%; background: var(--bg0); color: var(--ink);
 button { font: inherit; color: inherit; cursor: pointer; }
 kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); border-bottom-width: 3px; border-radius: 8px; padding: 0 9px; line-height: 1.5; display: inline-block; min-width: 1.9em; text-align: center; color: #fff; }
 
-#app { position: fixed; inset: 0; background: radial-gradient(120% 90% at 20% 0%, var(--bg2) 0%, var(--bg1) 45%, var(--bg0) 100%); overflow: hidden; }
+#app { position: fixed; inset: 0; background: radial-gradient(120% 90% at 20% 0%, var(--bg2) 0%, var(--bg1) 45%, var(--bg0) 100%); overflow: clip; }
 #app.shaking { animation: shake var(--shake-ms) cubic-bezier(.36,.07,.19,.97) both; }
 @keyframes shake { 10%, 90% { transform: translate(calc(var(--shake) * -.25), 0); } 20%, 80% { transform: translate(calc(var(--shake) * .5), calc(var(--shake) * -.3)); } 30%, 50%, 70% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .4)); } 40%, 60% { transform: translate(var(--shake), calc(var(--shake) * -.4)); } }
 #bg, #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -48,7 +48,7 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
 .chip:hover { transform: translateY(-2px); background: rgba(255,255,255,.14); }
 .chip[aria-pressed="false"] { text-decoration: line-through; background: rgba(0,0,0,.35); color: #e6e2ff; }
 .chip .ico { color: var(--cyan); }
-.chip.danger { border-color: rgba(255,90,110,.5); }
+.chip.danger { border-color: rgba(255,90,110,.5); font-size: 16px; gap: 8px; }
 
 #stage { position: absolute; inset: 72px 0 0 0; }
 .screen { position: absolute; inset: 0; padding: 8px 36px 28px; display: none; }
@@ -126,7 +126,7 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
 #answer.pre-ok { color: var(--good); } #answer.pre-bad { color: var(--bad); }
 #answer.jiggle { animation: jig .35s; }
 @keyframes jig { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
-.feedback { min-height: 40px; flex: 1; font-size: 20px; line-height: 1.3; overflow: hidden; }
+.feedback { min-height: 40px; flex: 1; font-size: 20px; line-height: 1.3; overflow-y: auto; }
 .fb-title { font-family: var(--display); font-size: 30px; letter-spacing: .5px; margin-bottom: 2px; }
 .fb-title.good { color: var(--good); } .fb-title.bad { color: var(--bad); } .fb-title.near { color: var(--yellow); } .fb-title.neutral { color: var(--cyan); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 3px 0; }
@@ -184,6 +184,7 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
 .res-actions span { display: flex; align-items: center; gap: 8px; }
 
 /* PASSPORT */
+#s-passport { overflow-y: auto; }
 .pass-grid { display: grid; grid-template-columns: 5fr 6fr; gap: 28px; height: 100%; }
 .pass-left { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .pass-left .mapcard { flex: 1; min-height: 0; }
@@ -353,7 +354,7 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
 .dots { gap: 4px; } .dots i { width: 11px; height: 11px; }
 .row.big .lbl { width: 100%; }
 .row.big .tile { min-width: 34px; height: 46px; font-size: 28px; }
-.ls-body { justify-content: flex-start; overflow: hidden; }
+.ls-body { justify-content: flex-start; overflow-y: auto; }
 .qcard:has(#lesson:not([hidden])) .prompt { display: none; }
 .qcard:has(#lesson:not([hidden])) .country .en { display: none; }
 .qcard:has(#lesson:not([hidden])) .meters { display: none !important; }
@@ -389,10 +390,10 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
 .cram .cc { padding: 4px 16px; }
 /* Hint blanks: letters he still has to come up with. */
 .pl.blank { color: transparent; min-width: .58em; height: 1.02em; margin: 0 .04em; border-bottom: 5px solid rgba(255,255,255,.7); border-radius: 2px; text-shadow: none; }
-/* Cram sheet: cards keep their natural height and the sheet scrolls, so the key bar never sits on top of the last row. */
-#s-cram .cram { height: 100%; overflow-y: auto; }
-#s-cram .cram-grid { flex: 1 0 auto; grid-auto-rows: minmax(min-content, 1fr); }
-#s-cram .res-actions { flex-shrink: 0; position: sticky; bottom: 0; z-index: 2; margin-top: 0; padding: 22px 0 8px; background: linear-gradient(rgba(16,8,48,0), rgba(16,8,48,.96) 40%); }
+/* Only the cards scroll. The actions occupy their own row in every browser. */
+#s-cram .cram { height: 100%; overflow: hidden; }
+#s-cram .cram-grid { flex: 1 1 0; min-height: 0; overflow-y: auto; grid-auto-rows: minmax(min-content, 1fr); }
+#s-cram .res-actions { flex-shrink: 0; margin-top: 0; padding: 22px 0 8px; }
 /* Tap targets for iPad: key labels act like the key. */
 [data-key] { cursor: pointer; }
 @media (max-height: 860px) {
@@ -405,10 +406,11 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
   #s-cram .cram .cc .ct { font-size: clamp(20px, 3.3vh, 28px); }
   #s-cram .res-actions { padding-top: 8px; }
 }
-/* Capital names scale with width too, so long ones ("Ciudad de Guatemala") never wrap to two lines. */
-#s-cram .cram .cc .ct { font-size: clamp(20px, min(3.3vh, 2.2vw), 34px); white-space: nowrap; }
+/* Preserve long spellings inside smaller columns. */
+#s-cram .cram .cc .ct { font-size: clamp(20px, min(3.3vh, 2.2vw), 34px); overflow-wrap: anywhere; }
+#s-cram .cram .cc > div { min-width: 0; }
 #s-cram .cram .cc .f { font-size: clamp(26px, 4vh, 40px); }
-@media (max-height: 680px) { #s-cram .cram .cc .cn, #s-cram .cram .cc .cm { font-size: 13px; } #s-cram .res-title { font-size: 24px; } }
+@media (max-height: 680px) { #s-cram .cram .cc .cn, #s-cram .cram .cc .cm { font-size: 15px; } #s-cram .res-title { font-size: 24px; } }
 
 /* ================= iPad / iPhone ================= */
 /* The app fills the visible area (main.js sets --vvh/--vvt from visualViewport), so when the on-screen
@@ -423,11 +425,13 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
 .touch .kb-only { display: none !important; }
 .touch body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
 .touch #answer { -webkit-user-select: text; user-select: text; }
+.touch .brand { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* Key labels become buttons */
 .touch [data-key] { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.3); border-bottom-width: 3px; border-radius: 999px; padding: 8px 20px; font-weight: 700; color: #fff; }
 .touch [data-key]:active { transform: translateY(2px); background: rgba(255,255,255,.24); }
 .touch [data-key] kbd, .touch .chip kbd, .touch .mode kbd, .touch .rb kbd { display: none; }
 .touch .rb { padding-left: 16px; }
+.touch .ls-skip { padding-inline: 12px; white-space: nowrap; }
 .touch .hint-btn { background: linear-gradient(120deg, #6334d6, #b8206e); border-color: rgba(255,255,255,.4); text-transform: capitalize; font-size: 20px; padding: 8px 24px; }
 .touch .hint-btn::before { content: '💡'; }
 .touch .keyhints { justify-content: center; }
@@ -438,23 +442,22 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
 .touch .h2 small { display: none; }
 .touch .dialog p[data-key], .touch .dialog p > [data-key] { margin: 6px 4px; }
 /* Keyboard open: tighten the question card so the answer box and feedback fit above the keyboard */
-.kb-open .qcard { gap: 6px; padding: 10px 18px; overflow-y: auto; }
+.kb-open .qcard { gap: 6px; padding: 8px 12px; overflow: hidden; }
 .kb-open .flag { font-size: 40px; }
 .kb-open .es { font-size: clamp(28px, 4.2vw, 40px); }
 .kb-open .en { display: none; }
 .kb-open .prompt { font-size: 17px; }
 .kb-open .meters { gap: 10px; }
 .kb-open .score b, .kb-open .combo span { font-size: 26px; }
-.kb-open .score span, .kb-open .combo small { font-size: 13px; }
+.kb-open .score span, .kb-open .combo small { font-size: 15px; }
 .kb-open .fuel { height: 12px; }
-.kb-open .fuel-lbl { font-size: 14px; }
+.kb-open .fuel-lbl { font-size: 15px; }
 .kb-open #answer { font-size: 30px; padding: 4px 16px; border-width: 3px; }
 .kb-open .feedback { flex: 0 0 auto; overflow: visible; }
 .kb-open .reveal { max-height: none; }
 .kb-open .reveal .pic-word { font-size: 30px; }
 .kb-open .reveal .backdrop { font-size: 44px; }
 .kb-open .lesson { flex: 0 0 auto; overflow: visible; }
-.kb-open .touch .hint-btn, .touch.kb-open .hint-btn { padding: 4px 18px; font-size: 17px; }
 
 /* iPad portrait and small laptops: menu stacks */
 @media (max-width: 900px) {
@@ -490,7 +493,6 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
   .menu-foot { margin-top: 10px; }
   /* play: one column, small map strip on top (hidden while typing) */
   .play-grid { grid-template-columns: 1fr; grid-template-rows: 130px minmax(0, 1fr); gap: 8px; }
-  .kb-open .play-grid { grid-template-rows: 0 minmax(0, 1fr); gap: 0; }
   .play-grid .mapcard { border-radius: 18px; }
   .map-badge { font-size: 17px; left: 10px; top: 8px; padding: 2px 12px; }
   .qcard { gap: 8px; padding: 12px 14px; border-radius: 20px; overflow-y: auto; }
@@ -505,10 +507,10 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
   .prompt { font-size: 17px; }
   .meters { gap: 10px; }
   .score b, .combo span { font-size: 26px; }
-  .score span, .combo small { font-size: 13px; }
+  .score span, .combo small { font-size: 15px; }
   .combo { min-width: 64px; }
   .fuel { height: 12px; }
-  .fuel-lbl { font-size: 14px; }
+  .fuel-lbl { font-size: 15px; }
   #answer { font-size: 28px; padding: 6px 14px; border-radius: 14px; border-width: 3px; }
   #answer::placeholder { font-size: 18px; }
   .feedback { font-size: 16px; flex: 0 0 auto; overflow: visible; }
@@ -518,7 +520,7 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
   .story { font-size: 17px; }
   .tile, .row.big .tile, .fb-long .tile { min-width: 20px; height: 30px; font-size: 18px; padding: 0 2px; border-radius: 6px; }
   .tile.sp { min-width: 8px; }
-  .row .lbl, .fb-long .row .lbl { width: 64px; font-size: 14px; }
+  .row .lbl, .fb-long .row .lbl { width: 64px; font-size: 15px; }
   .reveal { padding: 4px 6px; border-radius: 14px; max-height: none; }
   .reveal .pic-word, .reveal .pic[data-size="m"] .pic-word { font-size: clamp(22px, 7vw, 32px); }
   .reveal .backdrop { font-size: 40px; }
@@ -541,7 +543,7 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
   .backdrop { font-size: 70px; }
   .rtile { min-width: 58px; padding: 2px 8px; }
   .rtile b { font-size: 28px; }
-  .rtile small { font-size: 14px; }
+  .rtile small { font-size: 15px; }
   .ctile { font-size: 17px; padding: 1px 10px; }
   .chant-msg, .rb-msg { font-size: 17px; }
   .true-chip { font-size: 15px; }
@@ -575,8 +577,8 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
   .countdown { font-size: 110px; }
 }
 /* When the card scrolls (phone, keyboard open), its parts keep their natural height instead of being squeezed. */
-.kb-open .qcard > *, .kb-open .lesson > * { flex-shrink: 0; }
-@media (max-width: 760px) { .qcard > *, .lesson > * { flex-shrink: 0; } }
+.kb-open .q-scroll > *, .kb-open .lesson > * { flex-shrink: 0; }
+@media (max-width: 760px) { .qcard > *, .q-scroll > *, .lesson > * { flex-shrink: 0; } }
 /* iPad portrait: top bar too narrow for the full chips */
 @media (max-width: 1000px) {
   .xp-text { display: none; }
@@ -584,4 +586,61 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
   .chip .ico { font-size: 20px; }
   #btn-menu::before { content: '☰'; font-size: 20px; }
   #btn-menu kbd { display: none; }
+}
+
+/* Key labels are real controls with a visible keyboard focus ring. */
+button[data-key] { background: none; border: 0; padding: 0; color: inherit; }
+button[data-key]:focus-visible, button:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.res-actions > button { display: flex; align-items: center; gap: 8px; }
+#lesson:not([data-anim]) .ls-skip { visibility: hidden; }
+#touch-hint, #touch-send { display: none; }
+.touch [data-key], .touch .chip, .touch .rb { min-height: 46px; min-width: 46px; }
+.touch #inputwrap { display: flex; gap: 6px; align-items: center; }
+.touch #answer { min-width: 0; }
+.touch #qcard[data-ready][data-can-hint] #touch-hint,
+.touch #qcard[data-ready]:not(:has(#lesson[data-await="shared"])) #touch-send { display: inline-flex; padding: 4px 12px; font-size: 16px; }
+.touch #touch-hint::before { content: none; }
+.touch #touch-send { background: #5b2fd0; }
+.touch .keyhints { display: none; }
+.touch .ship kbd { display: none; }
+
+/* Keep the answer and actions in view while the keyboard covers the map. */
+.q-scroll { display: contents; }
+.feedback { order: 1; }
+.keyhints { order: 2; }
+.kb-open { --hud: 48px; }
+.kb-open .screen { padding: 4px 10px; }
+.kb-open .play-grid { grid-template: minmax(0, 1fr) / minmax(0, 1fr); gap: 0; }
+.kb-open .play-grid > .mapcard { display: none; }
+.kb-roomy .play-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 12px; }
+.kb-roomy .play-grid > .mapcard { display: block; }
+.kb-open .q-scroll {
+  display: flex; flex-direction: column; flex: 1 1 0;
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: 6px;
+}
+.kb-open .q-scroll > .country { order: -1; }
+.kb-open .q-scroll > .feedback { order: 0; }
+.kb-open #s-play.active { animation: none; }
+/* Phones: the 46 px tap targets leave no room for the small title, and a cut-off title looks broken.
+   The menu shows the big logo, so the top bar drops it. */
+@media (max-width: 520px) {
+  .touch #hud .brand { display: none; }
+}
+
+/* In landscape there can be only a few lines above the keyboard. */
+.kb-tight { --hud: 46px; }
+.kb-tight .screen { padding: 0 7px 2px; }
+.kb-tight .qcard { padding: 3px 8px; gap: 2px; border-radius: 14px; }
+.kb-tight #answer { height: 44px; padding: 2px 10px; font-size: 24px; }
+.kb-tight .q-scroll { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; }
+.kb-tight .q-scroll > * { grid-column: 1 / -1; }
+.kb-tight .q-scroll > .q-top { grid-row: 1; grid-column: 1; }
+.kb-tight .q-scroll > .country { grid-row: 1; grid-column: 2; }
+.kb-tight .q-top .dots { display: none !important; }
+
+@media (max-height: 650px) {
+  #s-menu.active { overflow-y: auto; }
+  html:not(.kb-open) .qcard { overflow-y: auto; }
+  html:not(.kb-open) .q-scroll > * { flex-shrink: 0; }
+  html:not(.kb-open) .lesson { flex: 0 0 auto; }
 }

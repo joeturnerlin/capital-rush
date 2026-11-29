@@ -24,13 +24,17 @@ export class MapView {
     this.c = canvas; this.ctx = canvas.getContext('2d'); this.fx = fx;
     this.cam = { lon: -70, lat: -10, s: 4, k: 1 }; this.from = null; this.to = null; this.tw = 1;
     this.focus = null; this.pins = []; this.rocket = null; this.t = 0; this.overview = false; this.skin = null; this.stamp = null;
+    this.dirty = true; this.glowingPins = false;
     this.resize(); new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
   }
   resize() {
-    const r = this.c.parentElement.getBoundingClientRect();
-    if (r.width < 20 || r.height < 20) return; // hidden screen: keep the last good size
+    const { offsetWidth: w, offsetHeight: h } = this.c.parentElement;
+    this.visible = w >= 20 && h >= 20;
+    if (!this.visible) return; // keep the last size available for camera framing
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    this.w = Math.max(10, r.width); this.h = Math.max(10, r.height); this.dpr = dpr;
+    if (w === this.w && h === this.h && dpr === this.dpr) return;
+    this.w = w; this.h = h; this.dpr = dpr;
+    this.dirty = true;
     this.c.width = this.w * dpr; this.c.height = this.h * dpr;
     this.c.style.width = this.w + 'px'; this.c.style.height = this.h + 'px';
     this.tw = 1; this.from = null;
@@ -52,11 +56,14 @@ export class MapView {
   /** Glide the camera to a country and make it the glowing one. */
   setFocus(country, { instant = false } = {}) {
     this.resize(); this.overview = false; this.focus = country; this.stamp = null;
+    this.rocket = null; this.pins = []; this.dirty = true;
     const target = this.fitCountry(country);
     if (instant || !this.cam) { this.cam = target; this.tw = 1; } else { this.from = { ...this.cam }; this.to = target; this.tw = 0; }
   }
   setOverview(pins) {
-    this.resize(); this.overview = true; this.focus = null; this.pins = pins; this.cam = this.fitBox([-118, -57, 12, 46], 1.12); this.tw = 1;
+    this.resize(); this.overview = true; this.focus = null; this.pins = pins;
+    this.rocket = null; this.dirty = true; this.glowingPins = pins.some((pin) => pin.glow);
+    this.cam = this.fitBox([-118, -57, 12, 46], 1.12); this.tw = 1;
   }
   hideFocus() { this.focus = null; }
   proj(lon, lat) {
@@ -67,11 +74,14 @@ export class MapView {
     const [x, y] = this.proj(lon, lat); const r = this.c.getBoundingClientRect(); return [r.left + x, r.top + y];
   }
   launch(country, skin, onHit) {
-    const [x1, y1] = this.proj(country.lon, country.lat);
-    this.rocket = { x0: this.w * 0.08, y0: this.h * 0.92, x1, y1, k: 0, dur: 0.85, skin, onHit, country };
+    this.rocket = { k: 0, dur: 0.85, skin, onHit, country };
   }
   plant(country) { this.stamp = { country, t: 0 }; }
+  clearStamp() { this.stamp = null; }
   draw(dt) {
+    if (!this.visible) return;
+    if (this.overview && !this.dirty && !this.rocket && !this.glowingPins) return;
+    this.dirty = !!this.rocket; // redraw once after its final frame to clear the trail
     this.t += dt;
     if (this.tw < 1 && this.from) {
       this.tw = Math.min(1, this.tw + dt / 0.8);
@@ -164,18 +174,20 @@ export class MapView {
   drawRocket(g, dt) {
     const r = this.rocket; if (!r) return;
     r.k += dt / r.dur; const k = Math.min(1, r.k), e = k * k * (3 - 2 * k) * 0.35 + k * 0.65;
-    const mx = (r.x0 + r.x1) / 2, my = Math.min(r.y0, r.y1) - this.h * 0.45;
+    const [x1, y1] = this.proj(r.country.lon, r.country.lat);
+    const x0 = this.w * 0.08, y0 = this.h * 0.92;
+    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - this.h * 0.45;
     const q = (a, b, c, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
-    const x = q(r.x0, mx, r.x1, e), y = q(r.y0, my, r.y1, e);
-    const ex = q(r.x0, mx, r.x1, Math.min(1, e + 0.01)), ey = q(r.y0, my, r.y1, Math.min(1, e + 0.01));
+    const x = q(x0, mx, x1, e), y = q(y0, my, y1, e);
+    const ex = q(x0, mx, x1, Math.min(1, e + 0.01)), ey = q(y0, my, y1, Math.min(1, e + 0.01));
     const ang = Math.atan2(ey - y, ex - x);
-    const [px, py] = [this.c.getBoundingClientRect().left, this.c.getBoundingClientRect().top];
+    const { left: px, top: py } = this.c.getBoundingClientRect();
     for (let i = 0; i < 3; i++) this.fx.puff(px + x - Math.cos(ang) * 10, py + y - Math.sin(ang) * 10, r.skin.trail);
     g.save(); g.translate(x, y); g.rotate(ang);
     g.fillStyle = r.skin.trim; g.beginPath(); g.moveTo(-2, 0); g.lineTo(-13, -9); g.lineTo(-10, 0); g.lineTo(-13, 9); g.closePath(); g.fill();
     g.fillStyle = r.skin.body; g.beginPath(); g.moveTo(18, 0); g.quadraticCurveTo(6, -9, -9, -6); g.lineTo(-9, 6); g.quadraticCurveTo(6, 9, 18, 0); g.fill();
     g.fillStyle = r.skin.trim; g.beginPath(); g.arc(5, 0, 3.4, 0, TAU); g.fill();
     g.restore();
-    if (k >= 1) { const cb = r.onHit; this.rocket = null; cb && cb(px + r.x1, py + r.y1); }
+    if (k >= 1) { const cb = r.onHit; this.rocket = null; cb && cb(px + x1, py + y1); }
   }
 }

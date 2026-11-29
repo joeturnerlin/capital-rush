@@ -18,7 +18,7 @@ export function createLessons(env) {
   // ---- helpers shared by the channels ----
   const flatIdx = (m) => { const out = []; m.chunks.forEach((w, wi) => w.forEach((t, ci) => out.push({ t, wi, ci, i: out.length }))); return out; };
   const colorOf = (i) => COLORS[i % COLORS.length];
-  const head = (name, n, total) => { root().innerHTML = `<div class="ls-head"><span class="ls-chan">${esc(name)}</span><span class="ls-step">channel ${n} of ${total}</span><span class="ls-skip"><span class="kb-only"><kbd>Space</kbd> skip ahead</span><span class="touch-only">tap to skip ahead</span></span></div><div class="ls-body" id="ls-body"></div>`; return $('#ls-body'); };
+  const head = (name, n, total) => { root().innerHTML = `<div class="ls-head"><span class="ls-chan">${esc(name)}</span><span class="ls-step">channel ${n} of ${total}</span><button type="button" class="ls-skip" data-key=" "><kbd>Space</kbd> skip ahead</button></div><div class="ls-body" id="ls-body"></div>`; return $('#ls-body'); };
   const awaiting = (v) => { if (v) root().dataset.await = v; else delete root().dataset.await; };
   const shake = (el) => { el.classList.remove('shk'); void el.offsetWidth; el.classList.add('shk'); };
   // Recorded ElevenLabs lines (audio/voice/, see scripts/make-voice.mjs) play through the game's audio
@@ -105,13 +105,14 @@ export function createLessons(env) {
   async function rebuild(c, m, body) {
     const flat = flatIdx(m); $('#tchip').hidden = true;
     const order = flat.map((f) => f.i);
-    let pool = order.slice(); do { pool = pool.slice().sort(() => Math.random() - 0.5); } while (flat.length > 1 && pool.every((v, i) => v === i));
-    body.insertAdjacentHTML('beforeend', `<div class="rb-msg" id="rbmsg">Rebuild it! <span class="kb-only">Press the number of</span><span class="touch-only">Tap</span> the next chunk.</div><div class="pool" id="pool">${pool.map((idx, pos) => `<button type="button" class="rb" tabindex="-1" data-pos="${pos}" data-want="${idx}" style="--c:${colorOf(idx)}"><kbd>${pos + 1}</kbd>${esc(flat[idx].t)}</button>`).join('')}</div>`);
+    const pool = env.shuffle(order);
+    if (pool.length > 1 && pool.every((v, i) => v === i)) pool.push(pool.shift());
+    body.insertAdjacentHTML('beforeend', `<div class="rb-msg" id="rbmsg">Rebuild it! <span class="kb-only">Press the number of</span><span class="touch-only">Tap</span> the next chunk.</div><div class="pool" id="pool">${pool.map((idx, pos) => `<button type="button" class="rb" data-pos="${pos}" data-want="${idx}" style="--c:${colorOf(idx)}"><kbd>${pos + 1}</kbd>${esc(flat[idx].t)}</button>`).join('')}</div>`);
     $('#tray').classList.remove('closed', 'flash'); $('#tray').innerHTML = m.chunks.map((w, wi) => `<div class="tw" data-w="${wi}">${w.map((t, ci) => `<div class="ltile slot" data-slot="${flat.find((f) => f.wi === wi && f.ci === ci).i}"></div>`).join('')}</div>`).join('');
     let next = 0; awaiting('rebuild');
     const choose = (pos) => {
       const b = $(`.rb[data-pos="${pos}"]`); if (!b || b.disabled) return;
-      if (+b.dataset.want === next) {
+      if (normalize(flat[+b.dataset.want].t) === normalize(flat[next].t)) {
         const slot = $(`.slot[data-slot="${next}"]`); slot.textContent = flat[next].t; slot.style.setProperty('--c', colorOf(next)); slot.classList.add('filled');
         b.disabled = true; next++; audio.key(next); fx.burst(...centerOf(slot), { n: 10, speed: 220 });
         if (next === flat.length) done();
@@ -121,7 +122,7 @@ export function createLessons(env) {
     const done = () => { $('#tray').classList.add('closed', 'flash'); audio.unlock(); finish(); };
     gate((e) => { if (e.key >= '1' && e.key <= '9') { choose(+e.key - 1); return true; } return e.key.length === 1; });
     $('#pool').onclick = (e) => { const b = e.target.closest('.rb'); if (b) choose(+b.dataset.pos); };
-    await Promise.race([fin, env.abortPromise()]); env.guardNow();
+    await env.waitGate(fin);
     gate(null); awaiting(null);
     $('#rbmsg').textContent = 'Now type the whole capital once:'; $('#pool').style.display = 'none';
     await typeWhole(c);
@@ -177,14 +178,14 @@ export function createLessons(env) {
     let finish; const fin = new Promise((r) => { finish = r; });
     gate((e) => {
       if (e.key.length !== 1) return false;
-      if (e.key === ' ') return true;
+      if (e.key === ' ' || k >= holes.length) return true;
       if (normalize(e.key) === expected[k]) {
         const h = holes[k]; h.textContent = h.dataset.ch; h.classList.remove('hole', 'cur'); h.classList.add('filled'); audio.key(k + 3); fx.burst(...centerOf(h), { n: 8, speed: 200 });
         k++; if (k === holes.length) finish(); else holes[k].classList.add('cur');
       } else { shake(holes[k]); audio.wrong(); }
       return true;
     });
-    await Promise.race([fin, env.abortPromise()]); env.guardNow();
+    await env.waitGate(fin);
     gate(null); awaiting(null); delete root().dataset.holes;
     el.classList.add('flash'); audio.unlock();
     $('#fillmsg').textContent = 'Now type the whole capital once:';
@@ -193,6 +194,7 @@ export function createLessons(env) {
 
   // ================= CHANNEL 3: BEAT CHANT =================
   async function chantChannel(c, m, n, total) {
+    const guard = env.checkpoint();
     const body = head('BEAT CHANT', n, total);
     const ch = m.chant; const flat = flatIdx(m);
     body.innerHTML = `<div class="chant-msg" id="cmsg">Listen...</div><div class="call-row" id="crow">${ch.call.map((x, i) => `<span class="ctile" data-i="${i}">${esc(x.syl)}</span>`).join('')}</div><div class="resp-row" id="rrow">${ch.beats.map((b, i) => `<div class="rtile" data-i="${i}" style="--c:${colorOf(i)}"><b>${esc(b.chunk)}</b><small>${esc(b.cue)}</small></div>`).join('')}</div>`;
@@ -204,18 +206,27 @@ export function createLessons(env) {
     $('#map-city').textContent = '';
     if (audio.s.sound && !env.skipped()) { await speak(c.en, 'en-US', 1); await speak(shownCapital(c), ch.lang, 0.85); } else await step(1200);
     quiet();
+    guard();
     // 2-6. count-in, call/response passes, ghost pass
     const cEl = (i) => $(`.ctile[data-i="${i}"]`), rEl = (i) => $(`.rtile[data-i="${i}"]`);
     const light = (el, on) => el && el.classList.toggle('lit', on);
-    let aborted = false;
+    let skipped = false;
     const t0 = audio.startDrums(bpmEff, ch.groove, 0.8, 4);
-    const vis0 = performance.now() + (t0 - audio.clock()) * 1000; // wall time of beat 0
+    const vis0 = env.playClock() + (t0 - audio.clock()) * 1000;
     const atBeat = (b) => vis0 + b * B * 1000;
     for (let i = 0; i < 4; i++) audio.click(t0 - (4 - i) * B);
     msg.textContent = 'Count in... 1 2 3 4';
-    const waitUntil = async (ms) => { while (performance.now() < ms) { if (env.skipped() || env.aborted() || env.paused()) { aborted = true; return; } await frame(); } };
-    const mark = async (beat, fn) => { await waitUntil(atBeat(beat) - 6); if (!aborted) fn(); };
-    for (let p = 0; p < 3 && !aborted; p++) {
+    async function mark(beat, fn) {
+      while (true) {
+        guard();
+        if (env.skipped()) { skipped = true; return; }
+        if (!env.paused() && env.playClock() >= atBeat(beat) - 6) break;
+        await frame();
+      }
+      fn();
+    }
+    await mark(0, () => {});
+    for (let p = 0; p < 3 && !skipped; p++) {
       const ps = p * passBeats; const ghost = p === 2;
       msg.textContent = p === 0 ? 'Call...' : p === 1 ? 'Shout it with the beat!' : 'Ghost pass: say the chunks from memory!';
       $('#rrow').classList.toggle('ghost', ghost);
@@ -225,16 +236,18 @@ export function createLessons(env) {
         b.notes.forEach((nt, i) => audio.chantNote(nt, t0 + (ps + rb + (i * b.dur) / b.notes.length) * B));
         if (b.hit) audio.hit(b.hit, t0 + (ps + rb) * B); rb += b.dur;
       }
-      cb = 0; for (let i = 0; i < ch.call.length && !aborted; i++) { await mark(ps + cb, () => { light(cEl(i), true); }); await mark(ps + cb + ch.call[i].dur * 0.9, () => light(cEl(i), false)); cb += ch.call[i].dur; }
-      rb = callBeats; for (let i = 0; i < ch.beats.length && !aborted; i++) { await mark(ps + rb, () => { light(rEl(i), true); rEl(i).classList.add('hop'); }); await mark(ps + rb + ch.beats[i].dur * 0.9, () => { light(rEl(i), false); rEl(i).classList.remove('hop'); }); rb += ch.beats[i].dur; }
+      cb = 0; for (let i = 0; i < ch.call.length && !skipped; i++) { await mark(ps + cb, () => { light(cEl(i), true); }); await mark(ps + cb + ch.call[i].dur * 0.9, () => light(cEl(i), false)); cb += ch.call[i].dur; }
+      rb = callBeats; for (let i = 0; i < ch.beats.length && !skipped; i++) { await mark(ps + rb, () => { light(rEl(i), true); rEl(i).classList.add('hop'); }); await mark(ps + rb + ch.beats[i].dur * 0.9, () => { light(rEl(i), false); rEl(i).classList.remove('hop'); }); rb += ch.beats[i].dur; }
       await mark(ps + passBeats - 0.05, () => {});
     }
+    guard();
     audio.stopDrums(); env.lessonAnim(false); env.skipClear();
-    $('#rrow').classList.remove('ghost'); $('.rtile.lit', root())?.classList.remove('lit');
+    $('#rrow').classList.remove('ghost');
+    root().querySelectorAll('.lit, .hop').forEach((tile) => tile.classList.remove('lit', 'hop'));
     // 7. shout
     msg.textContent = `Shout it: ${ch.shout}`;
     if (audio.s.sound) await speak(ch.shout, 'en-US', 1.1); else await step(900);
-    quiet(); env.guardNow();
+    quiet(); guard();
     // 8. play it
     msg.textContent = 'Play it! Type the capital: every right letter plays the tune.';
     $('#rrow').classList.add('playit');
@@ -262,7 +275,7 @@ export function createLessons(env) {
       } else { audio.hit('thud', audio.clock() + 0.01); shake(rEl(w.f)); }
       return true;
     });
-    await Promise.race([fin, env.abortPromise()]); env.guardNow();
+    await env.waitGate(fin);
     gate(null); awaiting(null);
     audio.stopDrums(); input.value = '';
     msg.textContent = 'Here is your tune!';
@@ -274,10 +287,10 @@ export function createLessons(env) {
   async function sharedCard(c, m, seenShared) {
     const groups = Object.entries(SHARED).filter(([k, g]) => g.countries.includes(c.en) && !seenShared[k]);
     for (const [k, g] of groups) {
-      seenShared[k] = true;
-      root().innerHTML = `<div class="shared"><div class="shared-t">${esc(g.title)}</div><div class="shared-l">${esc(g.line)}</div><div class="shared-k"><span data-key=" "><kbd>Enter</kbd> got it</span></div></div>`;
+      root().innerHTML = `<div class="shared"><div class="shared-t">${esc(g.title)}</div><div class="shared-l">${esc(g.line)}</div><div class="shared-k"><button type="button" data-key="Enter"><kbd>Enter</kbd> got it</button></div></div>`;
       awaiting('shared'); env.lessonAnim(true);
       await env.waitKey();
+      seenShared[k] = true;
       awaiting(null); env.lessonAnim(false);
     }
     return groups.length > 0;
@@ -326,6 +339,6 @@ export function createLessons(env) {
     el.querySelectorAll('.pl').forEach((l) => { if (!keep.has(l)) { l.textContent = ''; l.classList.add('blank'); } });
     into.innerHTML = ''; into.appendChild(el); into.hidden = false;
   }
-  const hide = () => { root().hidden = true; root().innerHTML = ''; awaiting(null); gate(null); audio.stopDrums(); quiet(); };
+  const hide = () => { root().hidden = true; root().innerHTML = ''; delete root().dataset.holes; awaiting(null); gate(null); env.lessonAnim(false); env.skipClear(); audio.stopDrums(); quiet(); };
   return { run, pictureHint, letterHint, hide };
 }

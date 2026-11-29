@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="theme-color" content="#07041f">
 <meta name="description" content="Learn to spell the capitals of all 21 Spanish-speaking countries. Rockets, memory tricks, and a practice test.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,13 +30,17 @@
     </div>
     <div class="ready" title="How ready you are for Wednesday"><span>Wednesday ready</span><b id="ready-pct">0%</b></div>
     <div class="toggles">
-      <button class="chip" id="btn-music" type="button" tabindex="-1" aria-pressed="true"><span class="ico">♪</span> Music</button>
-      <button class="chip" id="btn-sound" type="button" tabindex="-1" aria-pressed="true"><span class="ico">♬</span> Sound</button>
-      <button class="chip" id="btn-menu" type="button" tabindex="-1"><kbd>Esc</kbd> Menu</button>
+      <button class="chip" id="btn-music" aria-label="Music" type="button" aria-pressed="true"><span class="ico">♪</span> Music</button>
+      <button class="chip" id="btn-sound" aria-label="Sound" type="button" aria-pressed="true"><span class="ico">♬</span> Sound</button>
+      <button class="chip" id="btn-menu" aria-label="Menu" type="button"><kbd>Esc</kbd> <span id="menu-label">Menu</span></button>
     </div>
   </header>
 
   <main id="stage">
+    <div id="startup" class="plan">
+      <p id="startup-message" role="status">Loading Capital Rush…</p>
+      <button id="startup-retry" class="bdg on" style="min-height:46px" type="button" hidden>Try again</button>
+    </div>
     <!-- MENU -->
     <section class="screen" id="s-menu">
       <div class="menu-left">
@@ -49,7 +53,7 @@
           <button class="mode m-test" data-mode="test" type="button"><kbd>4</kbd><span class="mt">Wednesday Test<small id="test-sub">All 21. No hints. One try each.</small></span></button>
           <button class="mode m-pass" data-mode="passport" type="button"><kbd>5</kbd><span class="mt">Passport &amp; Hangar<small>Your pins, stars, rockets and badges</small></span></button>
         </nav>
-        <div class="menu-foot"><span class="kb-only">Press a number, or use <kbd>↑</kbd><kbd>↓</kbd> and <kbd>Enter</kbd> &nbsp; </span><span class="cram-link" data-key="c"><kbd>C</kbd> cram sheet</span></div>
+        <div class="menu-foot"><span class="kb-only">Press a number, or use <kbd>↑</kbd><kbd>↓</kbd> and <kbd>Enter</kbd> &nbsp; </span><button type="button" class="cram-link" data-key="c"><kbd>C</kbd> cram sheet</button></div>
       </div>
       <div class="menu-right">
         <div class="mapcard big"><canvas id="map-menu"></canvas><div class="map-badge" id="menu-badge">21 capitals to deliver</div></div>
@@ -65,27 +69,31 @@
           <div class="countdown" id="countdown"></div>
         </div>
         <div class="qcard" id="qcard">
-          <div class="q-top">
-            <span class="pill" id="q-mode">MISSION</span>
-            <div class="dots" id="q-dots"></div>
-            <span class="q-count" id="q-count"></span>
+          <div class="q-scroll" id="q-scroll">
+            <div class="q-top">
+              <span class="pill" id="q-mode">MISSION</span>
+              <div class="dots" id="q-dots"></div>
+              <span class="q-count" id="q-count"></span>
+            </div>
+            <div class="meters" id="meters">
+              <div class="score"><span>SCORE</span><b id="score">0</b></div>
+              <div class="fuelwrap"><div class="fuel"><i id="fuel"></i></div><div class="fuel-lbl"><span id="fuel-pts">+1000</span><span id="timer">0.0s</span></div></div>
+              <div class="combo" id="combo"><span id="combo-x">x1</span><small id="streak">0 streak</small></div>
+            </div>
+            <div class="country">
+              <span class="flag" id="flag">🌎</span>
+              <div class="names"><div class="es" id="country-es">&nbsp;</div><div class="en" id="country-en"></div></div>
+            </div>
+            <div class="prompt" id="q-prompt">Type the capital</div>
+            <div class="reveal" id="reveal" hidden></div>
+            <div class="lesson" id="lesson" hidden></div>
+            <div class="feedback" id="feedback" aria-live="polite"></div>
           </div>
-          <div class="meters" id="meters">
-            <div class="score"><span>SCORE</span><b id="score">0</b></div>
-            <div class="fuelwrap"><div class="fuel"><i id="fuel"></i></div><div class="fuel-lbl"><span id="fuel-pts">+1000</span><span id="timer">0.0s</span></div></div>
-            <div class="combo" id="combo"><span id="combo-x">x1</span><small id="streak">0 streak</small></div>
-          </div>
-          <div class="country">
-            <span class="flag" id="flag">🌎</span>
-            <div class="names"><div class="es" id="country-es">&nbsp;</div><div class="en" id="country-en"></div></div>
-          </div>
-          <div class="prompt" id="q-prompt">Type the capital</div>
-          <div class="reveal" id="reveal" hidden></div>
-          <div class="lesson" id="lesson" hidden></div>
           <div class="inputwrap" id="inputwrap">
             <input id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the capital" enterkeyhint="send" maxlength="40">
+            <button type="button" id="touch-hint" class="hint-btn" data-key="Tab">Hint</button>
+            <button type="button" id="touch-send" data-key="Enter">Send</button>
           </div>
-          <div class="feedback" id="feedback" aria-live="polite"></div>
           <div class="keyhints" id="keyhints"><kbd>Enter</kbd> send <kbd>Tab</kbd> hint <kbd>Esc</kbd> pause</div>
         </div>
       </div>
@@ -113,26 +121,26 @@
         <div class="pass-right">
           <div class="stars-grid" id="cards"></div>
           <div class="badges" id="badges"></div>
-          <div class="pass-foot"><span class="kb-only"><kbd>Esc</kbd> back &nbsp; </span><button class="chip danger" id="btn-reset" type="button" tabindex="-1"><kbd>X</kbd> Reset progress</button></div>
+          <div class="pass-foot"><span class="kb-only"><kbd>Esc</kbd> back &nbsp; </span><button class="chip danger" id="btn-reset" type="button"><kbd>X</kbd> Reset progress</button></div>
         </div>
       </div>
     </section>
   </main>
 
   <div id="flash"></div>
-  <div id="pause" class="overlay" hidden>
+  <div id="pause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
     <div class="dialog">
-      <h2>Paused</h2>
-      <p data-key="Enter"><kbd>Enter</kbd> keep playing</p>
-      <p><span data-key="m"><kbd>M</kbd> music <span id="p-music">on</span></span> &nbsp; <span data-key="s"><kbd>S</kbd> sound <span id="p-sound">on</span></span></p>
-      <p data-key="q"><kbd>Q</kbd> quit to menu</p>
+      <h2 id="pause-title">Paused</h2>
+      <p><button type="button" data-key="Enter"><kbd>Enter</kbd> keep playing</button></p>
+      <p><button type="button" data-key="m"><kbd>M</kbd> music <span id="p-music">on</span></button> <button type="button" data-key="s"><kbd>S</kbd> sound <span id="p-sound">on</span></button></p>
+      <p><button type="button" data-key="q"><kbd>Q</kbd> quit to menu</button></p>
     </div>
   </div>
-  <div id="confirm" class="overlay" hidden>
+  <div id="confirm" class="overlay" role="dialog" aria-modal="true" aria-labelledby="reset-title" hidden>
     <div class="dialog">
-      <h2>Reset everything?</h2>
+      <h2 id="reset-title">Reset everything?</h2>
       <p>This erases stars, XP, badges and rockets.</p>
-      <p><span data-key="y"><kbd>Y</kbd> yes, reset</span> &nbsp; <span data-key="n"><kbd>N</kbd> no, keep it</span></p>
+      <p><button type="button" data-key="y"><kbd>Y</kbd> yes, reset</button> <button type="button" data-key="n"><kbd>N</kbd> no, keep it</button></p>
     </div>
   </div>
   <div id="banner" class="banner"></div>

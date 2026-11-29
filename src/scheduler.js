@@ -5,26 +5,35 @@ export const MAX_BOX = 5;
 // Minutes until a card is due again, by box. Short on purpose: the quiz is days away, and a player who keeps
 // getting a capital right should see it mastered (box 4) within about an hour of play, not the next day.
 // A correct answer only moves a card up after half its interval has passed (see review), so mastery still
-// needs three right answers spread over 20+ minutes.
+// needs four right answers spread over about 20 minutes.
 export const INTERVALS_MIN = [0, 3, 10, 30, 240, 1440];
 const MIN = 60 * 1000;
+
+// Earlier releases stored longer intervals. Cap their dates to the current interval
+// while preserving the earlier dates of misses and short-gap reviews.
+function dueDate(card) {
+  return card.lastAt ? Math.min(card.dueAt, card.lastAt + INTERVALS_MIN[card.box] * MIN) : card.dueAt;
+}
 
 export const newCard = () => ({ box: 0, seen: false, dueAt: 0, lastAt: 0, right: 0, wrong: 0 });
 
 /** Apply one graded answer. Returns a new card. */
-export function review(card, correct, now) {
-  const c = { ...card, seen: true, lastAt: now };
+export function review(card, correct, now, { hinted = false } = {}) {
+  const c = { ...card, seen: true, lastAt: now, dueAt: dueDate(card) };
   if (correct) {
     c.right += 1;
-    // Repeating the same card minutes apart must not inflate mastery: only box 0->1 and 1->2
-    // may grow inside a session; later boxes need real time between reviews.
-    const gap = now - card.lastAt;
-    if (card.box < 2 || gap >= INTERVALS_MIN[card.box] * MIN * 0.5) c.box = Math.min(MAX_BOX, card.box + 1);
+    // Keep the existing due date for early or assisted reviews so that practice cannot
+    // keep pushing the next promotion out of reach.
+    const halfway = c.dueAt - INTERVALS_MIN[card.box] * MIN * 0.5;
+    if (!hinted && (card.box < 2 || now >= halfway)) {
+      c.box = Math.min(MAX_BOX, card.box + 1);
+      c.dueAt = now + INTERVALS_MIN[c.box] * MIN;
+    }
   } else {
     c.wrong += 1;
     c.box = card.box >= 3 ? 1 : 0; // a miss sends strong cards back to box 1, weak ones to 0
+    c.dueAt = now;
   }
-  c.dueAt = correct ? now + INTERVALS_MIN[c.box] * MIN : now;
   return c;
 }
 
@@ -33,15 +42,17 @@ export const isMastered = (card) => card.box >= 4;
 
 /** Higher = ask sooner. Weak and overdue first; unseen cards count as weak. */
 export function priority(card, now, hard = false) {
-  const overdue = Math.max(0, now - card.dueAt) / MIN;
-  const due = card.dueAt <= now;
+  const dueAt = dueDate(card);
+  const overdue = dueAt ? Math.max(0, now - dueAt) / MIN : 0;
+  const due = dueAt <= now;
   const weak = (MAX_BOX - card.box) * 10;
   const missBias = Math.min(card.wrong, 6) * 3;
   const hardBias = hard && card.box < 4 ? 8 : 0; // tricky spellings get extra airtime until mastered
   // Asked in the last 10 minutes: push it back so back-to-back missions feel different (player feedback:
   // "the missions do the same capitals every time"). Misses are due again at once, so they still return.
-  const since = (now - card.lastAt) / MIN;
-  const recent = card.seen && since < 10 ? 60 * (1 - since / 10) : 0;
+  const since = Math.max(0, now - card.lastAt) / MIN;
+  const justMissed = card.seen && card.wrong > 0 && card.dueAt === card.lastAt;
+  const recent = card.seen && !justMissed && since < 10 ? 60 * (1 - since / 10) : 0;
   return (due ? 100 : 0) + weak + missBias + hardBias - recent + Math.min(overdue, 60) * 0.2;
 }
 
@@ -50,7 +61,7 @@ export function priority(card, now, hard = false) {
  * if anything else is available; `retry` ids that are ripe (>= 2 questions old) jump the queue.
  */
 export function pickNext(cards, ids, now, { recent = [], retry = [], rng = Math.random, hard = {}, avoid = [] } = {}) {
-  const ripe = retry.filter((id) => !recent.slice(-2).includes(id));
+  const ripe = retry.filter((id) => ids.includes(id) && !recent.slice(-2).includes(id));
   if (ripe.length) return ripe[0];
   // `avoid` = already asked this mission; fall back to the short recent window once those run out.
   let pool = ids.filter((id) => !avoid.includes(id) && !recent.slice(-3).includes(id));

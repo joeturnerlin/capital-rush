@@ -1,12 +1,12 @@
 // Answer matching + spelling feedback. Pure functions, no DOM.
 
-/** Lowercase, strip accents/ñ, drop spaces, hyphens, periods (and any other non-letter). */
+/** Lowercase, strip accents/ñ, ignore spaces, punctuation and symbols. */
 export function normalize(s) {
   return String(s)
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
+    .replace(/[^\p{L}\p{N}]/gu, '');
 }
 
 /** Exactly correct (ignoring case/accents/spacing/hyphens/periods) against any accepted form? */
@@ -20,7 +20,8 @@ export function isCorrect(input, accept) {
  * Returns ops: {t:'ok'|'sub'|'ins'|'del'|'swap', a, b, ai, bi}
  *  ins = typed has an extra letter, del = typed is missing a letter, swap = two neighbours reversed.
  */
-export function editScript(a, b) {
+export function editScript(typed, target) {
+  const a = [...typed], b = [...target];
   const n = a.length, m = b.length;
   const d = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
   for (let i = 0; i <= n; i++) d[i][0] = i;
@@ -40,7 +41,7 @@ export function editScript(a, b) {
     if (i > 0 && j > 0 && a[i - 1] === b[j - 1] && d[i][j] === d[i - 1][j - 1]) {
       ops.push({ t: 'ok', a: a[i - 1], b: b[j - 1], ai: i - 1, bi: j - 1 }); i--; j--;
     } else if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] && d[i][j] === d[i - 2][j - 2] + 1) {
-      ops.push({ t: 'swap', a: a.slice(i - 2, i), b: b.slice(j - 2, j), ai: i - 2, bi: j - 2 }); i -= 2; j -= 2;
+      ops.push({ t: 'swap', a: a.slice(i - 2, i).join(''), b: b.slice(j - 2, j).join(''), ai: i - 2, bi: j - 2 }); i -= 2; j -= 2;
     } else if (i > 0 && j > 0 && d[i][j] === d[i - 1][j - 1] + 1) {
       ops.push({ t: 'sub', a: a[i - 1], b: b[j - 1], ai: i - 1, bi: j - 1 }); i--; j--;
     } else if (i > 0 && d[i][j] === d[i - 1][j] + 1) {

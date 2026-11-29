@@ -26,10 +26,10 @@ const SCENES = {
 
 export class Audio {
   constructor(settings) {
-    this.s = settings; this.ctx = null; this.scene = 'menu'; this.step = 0; this.next = 0; this.timer = null; this.running = false;
+    this.s = settings; this.ctx = null; this.scene = 'menu'; this.step = 0; this.next = 0; this.timer = null; this.running = false; this.paused = false;
   }
   ensure() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return true; }
+    if (this.ctx) { if (!this.paused && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return true; }
     if (!(this.s.music || this.s.sound)) return false;
     try {
       const C = window.AudioContext || window.webkitAudioContext;
@@ -43,8 +43,15 @@ export class Audio {
       const d = nb.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this.noiseBuf = nb;
       this.applyToggles();
+      if (this.paused) this.ctx.suspend().catch(() => {});
       return true;
     } catch (e) { this.ctx = null; return false; }
+  }
+  setPaused(paused) {
+    this.paused = paused;
+    if (!this.ctx) return;
+    const change = paused ? this.ctx.suspend() : this.ctx.resume();
+    change.catch(() => {});
   }
   applyToggles() {
     if (!this.ctx) return;
@@ -151,13 +158,18 @@ export class Audio {
   /** Seconds on the audio clock (or a performance clock when sound is off). */
   clock() { return this.ctx && this.s.sound ? this.ctx.currentTime : performance.now() / 1000; }
   chantOn() { return this.s.sound && this.ensure(); }
-  duckMusic(on) { if (this.ctx) this.musicBus.gain.setTargetAtTime(on ? 0.06 : (this.s.music ? 0.34 : 0), this.ctx.currentTime, 0.1); }
+  duckMusic(on) { if (this.ctx) this.musicBus.gain.setTargetAtTime(this.s.music ? (on ? 0.06 : 0.34) : 0, this.ctx.currentTime, 0.1); }
   /** Start the drum loop; returns t0 (clock seconds) of beat 0. Steps are eighth notes. */
   startDrums(bpm, groove, vol = 1, lead = 0) {
     this.stopDrums();
     this.drum = { B: 60 / bpm, groove, vol, step: 0, t0: this.clock() + 0.12 + lead * (60 / bpm), run: true };
     this.drum.next = this.drum.t0;
-    if (this.chantOn()) { this.duckMusic(true); this.drumTimer = setInterval(() => this.pumpDrums(), 25); }
+    if (this.chantOn()) {
+      this.drum.bus = this.ctx.createGain();
+      this.drum.bus.connect(this.sfxBus);
+      this.duckMusic(true);
+      this.drumTimer = setInterval(() => this.pumpDrums(), 25);
+    }
     return this.drum.t0;
   }
   pumpDrums() {
@@ -165,28 +177,34 @@ export class Audio {
     const G = { stomp: { k: [0, 4], s: [2, 6], h: [0, 1, 2, 3, 4, 5, 6, 7] }, skip: { k: [0, 3, 4], s: [2, 6], h: [0, 1, 2, 3, 4, 5, 6, 7], swing: 1 }, gallop: { k: [0, 3, 4, 7], s: [2, 6], h: [0, 2, 4, 6] } }[d.groove] || { k: [0, 4], s: [2, 6], h: [0, 2, 4, 6] };
     while (d.next < this.ctx.currentTime + 0.12) {
       const s = d.step % 8; let t = d.next; if (G.swing && s % 2 === 1) t += 0.06;
-      const out = this.sfxBus;
+      const out = d.bus;
       if (G.k.includes(s)) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.12); g.gain.setValueAtTime(0.7 * d.vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.2); }
       if (G.s.includes(s)) this.bandNoise(t, 0.1, 0.35 * d.vol, 1800);
       if (G.h.includes(s)) this.noiseHit(t, 0.03, 0.07 * d.vol, 7000, out);
       d.next += d.B / 2; d.step++;
     }
   }
-  stopDrums() { if (this.drum) this.drum.run = false; clearInterval(this.drumTimer); this.drum = null; this.duckMusic(false); }
+  stopDrums() {
+    this.drum?.bus?.disconnect();
+    clearInterval(this.drumTimer);
+    this.drum = null;
+    this.duckMusic(false);
+  }
+  chantBus() { return this.drum?.bus || this.sfxBus; }
   bandNoise(t, dur, vol, freq) {
     const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
     s.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(this.sfxBus); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.02);
+    s.connect(f); f.connect(g); g.connect(this.chantBus()); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.02);
   }
   /** One note (MIDI) at clock time `t`; triangle, quick decay. */
-  chantNote(midi, t, vol = 0.32, dur = 0.18) { if (!this.chantOn()) return; this.osc('triangle', mtof(midi), t, dur, vol, this.sfxBus, { attack: 0.004 }); }
-  clap(t) { if (!this.chantOn()) return; this.noiseHit(t, 0.08, 0.35, 1500, this.sfxBus); this.osc('sine', 110, t, 0.12, 0.35, this.sfxBus); }
-  click(t) { if (!this.chantOn()) return; this.osc('square', 800, t, 0.03, 0.16, this.sfxBus, { attack: 0.002 }); }
+  chantNote(midi, t, vol = 0.32, dur = 0.18) { if (!this.chantOn()) return; this.osc('triangle', mtof(midi), t, dur, vol, this.chantBus(), { attack: 0.004 }); }
+  clap(t) { if (!this.chantOn()) return; const bus = this.chantBus(); this.noiseHit(t, 0.08, 0.35, 1500, bus); this.osc('sine', 110, t, 0.12, 0.35, bus); }
+  click(t) { if (!this.chantOn()) return; this.osc('square', 800, t, 0.03, 0.16, this.chantBus(), { attack: 0.002 }); }
   /** Special-sound palette from CHANNELS.md. */
   hit(name, t) {
     if (!name || !this.chantOn()) return;
-    const c = this.ctx, bus = this.sfxBus;
+    const c = this.ctx, bus = this.chantBus();
     const sweep = (type, f0, f1, dur, vol, f2) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f2) { o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.5); o.frequency.exponentialRampToValueAtTime(f2, t + dur); } else o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.02); return o; };
     const lfo = (o, rate, depth, param = 'frequency') => { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = rate; lg.gain.value = depth; l.connect(lg); lg.connect(o[param]); l.start(t); l.stop(t + 1); };
     const filt = (type, f0, f1, dur, vol) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noiseBuf; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(bus); s.start(t, 0); s.stop(t + dur + 0.02); };

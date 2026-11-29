@@ -1,5 +1,5 @@
 // Progress + settings. localStorage wrapped in try/catch; falls back to memory.
-import { newCard, mastery } from './scheduler.js';
+import { MAX_BOX, newCard, mastery } from './scheduler.js';
 import { COUNTRIES } from './data/capitals.js';
 
 const KEY = 'capitalrush.v1';
@@ -33,36 +33,63 @@ export const BADGES = {
 const blank = () => ({
   v: 1,
   settings: { music: true, sound: true },
-  cards: {}, xp: 0, skin: 'comet', badges: {}, sharedSeen: {},
+  cards: Object.fromEntries(COUNTRIES.map((c) => [c.id, newCard()])), xp: 0, skin: 'comet', badges: {}, sharedSeen: {},
   best: { practice: 0, blitz: 0, blitzCount: 0, test: 0, testTime: null },
   stats: { answered: 0, correct: 0, maxStreak: 0, tests: 0 },
 });
 
-let mem = null;
 export const state = blank();
+let persistent = true;
+export const canSave = () => persistent;
+const nonnegative = (value) => Number.isFinite(value) && value >= 0;
 
-function merge(into, from) {
-  for (const k of Object.keys(from || {})) {
-    if (from[k] && typeof from[k] === 'object' && !Array.isArray(from[k]) && into[k] && typeof into[k] === 'object') merge(into[k], from[k]);
-    else into[k] = from[k];
+function restoreKnown(target, source) {
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return;
+  for (const [key, fallback] of Object.entries(target)) {
+    const value = source[key];
+    if (typeof fallback === 'boolean' && typeof value === 'boolean') target[key] = value;
+    else if (typeof fallback === 'number' && Number.isSafeInteger(value) && value >= 0) target[key] = value;
   }
 }
+
 export function load() {
-  let raw = null;
-  try { raw = localStorage.getItem(KEY); } catch (e) { raw = mem; }
-  if (raw) { try { merge(state, JSON.parse(raw)); } catch (e) { /* ignore corrupt */ } }
-  for (const c of COUNTRIES) if (!state.cards[c.id]) state.cards[c.id] = newCard();
+  const next = blank();
+  let raw;
+  try { raw = localStorage.getItem(KEY); persistent = true; }
+  catch { persistent = false; return state; }
+
+  let saved;
+  try { saved = JSON.parse(raw); } catch { /* keep defaults for unreadable saves */ }
+  if (saved && typeof saved === 'object') {
+    if (Number.isSafeInteger(saved.xp) && saved.xp >= 0) next.xp = saved.xp;
+    restoreKnown(next.settings, saved.settings);
+    restoreKnown(next.stats, saved.stats);
+    restoreKnown(next.best, saved.best);
+    next.best.test = Math.min(next.best.test, COUNTRIES.length);
+    if (nonnegative(saved.best?.testTime)) next.best.testTime = saved.best.testTime;
+    if (SKINS.some((skin) => skin.id === saved.skin && skin.rank <= rankIndex(next.xp))) next.skin = saved.skin;
+    for (const { id } of COUNTRIES) {
+      const card = next.cards[id];
+      restoreKnown(card, saved.cards?.[id]);
+      if (card.box > MAX_BOX) card.box = 0;
+    }
+    for (const id of Object.keys(BADGES)) {
+      if (nonnegative(saved.badges?.[id])) next.badges[id] = saved.badges[id];
+    }
+    if (saved.sharedSeen && typeof saved.sharedSeen === 'object') {
+      next.sharedSeen = Object.fromEntries(Object.entries(saved.sharedSeen).filter(([, seen]) => seen === true));
+    }
+  }
+  Object.assign(state, next);
   return state;
 }
 export function save() {
-  const raw = JSON.stringify(state);
-  mem = raw;
-  try { localStorage.setItem(KEY, raw); } catch (e) { /* works without storage */ }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); persistent = true; }
+  catch { persistent = false; }
 }
 export function reset() {
-  const keep = { ...state.settings };
-  Object.assign(state, blank()); state.settings = keep;
-  for (const c of COUNTRIES) state.cards[c.id] = newCard();
+  const keep = state.settings;
+  Object.assign(state, blank(), { settings: keep });
   save();
 }
 export const rankIndex = (xp = state.xp) => RANKS.reduce((r, x, i) => (xp >= x.xp ? i : r), 0);
