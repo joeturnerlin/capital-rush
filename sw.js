@@ -1,6 +1,6 @@
 // The deploy script stamps VERSION from the runtime files. A waiting worker keeps
 // a complete new release ready without changing the files under an open game.
-const VERSION = 'capital-rush-deploy-b32f5dae2e11225364b87db31bac1d6b6f7aaec6d32ba1c4e3a32724e3633447';
+const VERSION = 'capital-rush-deploy-3eb75ceecbecf23b7ce1097421b5a12da0ad8c6902b28ce8041ccbb30ec1053f';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'mnemonics/mnemonics.json',
   'src/main.js', 'src/game.js', 'src/lesson.js', 'src/audio.js', 'src/fx.js', 'src/map.js', 'src/matcher.js',

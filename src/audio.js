@@ -32,6 +32,8 @@ export class Audio {
     if (this.ctx) { if (!this.paused && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return true; }
     if (!(this.s.music || this.s.sound)) return false;
     try {
+      // iPhone mutes web audio when the ringer switch is on silent; 'playback' makes it play like a video does.
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       const C = window.AudioContext || window.webkitAudioContext;
       this.ctx = new C();
       this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.ctx.destination);
