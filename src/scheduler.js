@@ -2,8 +2,11 @@
 // in-session retry for misses. Pure functions.
 
 export const MAX_BOX = 5;
-// Minutes until a card is due again, by box.
-export const INTERVALS_MIN = [0, 8, 45, 240, 1440, 2880];
+// Minutes until a card is due again, by box. Short on purpose: the quiz is days away, and a player who keeps
+// getting a capital right should see it mastered (box 4) within about an hour of play, not the next day.
+// A correct answer only moves a card up after half its interval has passed (see review), so mastery still
+// needs three right answers spread over 20+ minutes.
+export const INTERVALS_MIN = [0, 3, 10, 30, 240, 1440];
 const MIN = 60 * 1000;
 
 export const newCard = () => ({ box: 0, seen: false, dueAt: 0, lastAt: 0, right: 0, wrong: 0 });
