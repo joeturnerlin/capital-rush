@@ -1,0 +1,16 @@
+{
+  "name": "Capital Rush",
+  "short_name": "Capital Rush",
+  "description": "Learn to spell the capitals of all 21 Spanish-speaking countries.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07041f",
+  "theme_color": "#07041f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

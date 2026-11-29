@@ -1,0 +1,3471 @@
+{
+  "version": 1,
+  "about": "Memory hooks for the 21 Spanish-speaking capitals. One hook per capital, rendered in three channels (story, picture, chant). Field reference and rendering specs: CHANNELS.md.",
+  "channels": [
+    "story",
+    "picture",
+    "chant"
+  ],
+  "shared": {
+    "san": {
+      "title": "SAN, the tiny guy with a halo",
+      "line": "San means Saint. SAN stars in four capitals; what he DOES is the part to remember: he fishes with a J-hook (Costa Rica), juggles an anchor (Puerto Rico), topples dominoes (Dominican Republic) and copies homework (El Salvador).",
+      "countries": [
+        "Costa Rica",
+        "Puerto Rico",
+        "Dominican Republic",
+        "El Salvador"
+      ]
+    },
+    "ciudadDe": {
+      "title": "CIU-DAD DE = the City Is Under DAD, DEfinitely",
+      "line": "Three capitals are just \"City of\" + the country. Dad sat on all three and split My Giant Pants (M-G-P): México (he sat on the X), Guatemala (bad gut), Panamá (stuck in the canal).",
+      "countries": [
+        "Mexico",
+        "Guatemala",
+        "Panama"
+      ]
+    },
+    "ricaRico": {
+      "title": "The two RICH ones",
+      "line": "Costa RICA and Puerto RICO both get SAN + a J name. Copy the first vowel of the country: cOsta → jOsé, pUerto → jUan.",
+      "countries": [
+        "Costa Rica",
+        "Puerto Rico"
+      ]
+    },
+    "guays": {
+      "title": "The two -guay guys",
+      "line": "PARA-GUY parachutes onto A SUN (Asunción). U-R-U-GUY films a MONTE VIDEO (Montevideo).",
+      "countries": [
+        "Paraguay",
+        "Uruguay"
+      ]
+    },
+    "equators": {
+      "title": "The two equator countries",
+      "line": "Ecuador has the mosQUITO (Quito). Equatorial GUINEA has the guinea pig in MA's LAB (Malabo).",
+      "countries": [
+        "Ecuador",
+        "Equatorial Guinea"
+      ]
+    }
+  },
+  "capitals": [
+    {
+      "id": "argentina",
+      "country": "Argentina",
+      "capital": "Buenos Aires",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Bueno",
+          "s"
+        ],
+        [
+          "Air",
+          "es"
+        ]
+      ],
+      "traps": [
+        "bUEno: U before E. Point at the farter: 'U... Eww!'",
+        "AIR + ES: the English word AIR is hiding in it (not 'Aries').",
+        "Both words end in S: good airS."
+      ],
+      "story": {
+        "countryCue": "ARGH-entina",
+        "segments": [
+          {
+            "t": "ARGH",
+            "k": "country"
+          },
+          {
+            "t": "-entina! Who farted?! We need good air, fast: ",
+            "k": "plain"
+          },
+          {
+            "t": "BUENO",
+            "k": "trap"
+          },
+          {
+            "t": "-",
+            "k": "plain"
+          },
+          {
+            "t": "S",
+            "k": "chunk"
+          },
+          {
+            "t": " ",
+            "k": "plain"
+          },
+          {
+            "t": "AIR",
+            "k": "trap"
+          },
+          {
+            "t": "-",
+            "k": "plain"
+          },
+          {
+            "t": "ES",
+            "k": "chunk"
+          },
+          {
+            "t": ".",
+            "k": "plain"
+          }
+        ],
+        "text": "ARGH-entina! Who farted?! We need good air, fast: BUENO-S AIR-ES.",
+        "say": "Argh-entina! Who farted? We need good air, fast: Buenos Aires.",
+        "fact": "Buenos Aires literally means 'good airs' (fair winds)."
+      },
+      "picture": {
+        "scene": "A green stink cloud hangs over BUENOS on the left. The letters A-I-R in AIRES are made of streaming wind lines and blow the cloud off the right edge of the screen.",
+        "backdrop": [
+          "🤢",
+          "🪟",
+          "💨"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 1,
+            "len": 1,
+            "letters": "u",
+            "becomes": "A pointing-finger arm sticks out of the U toward the E ('yoU...')",
+            "emoji": "👉",
+            "motion": "shake"
+          },
+          {
+            "word": 0,
+            "start": 2,
+            "len": 1,
+            "letters": "e",
+            "becomes": "The E turns sick green with squiggly stink lines ('...Eww!')",
+            "emoji": "🤢",
+            "motion": "wobble"
+          },
+          {
+            "word": 1,
+            "start": 0,
+            "len": 3,
+            "letters": "Air",
+            "becomes": "Three letters drawn as streaming wind lines, blowing left to right",
+            "emoji": "💨",
+            "motion": "slide"
+          }
+        ],
+        "caption": "U... Eww! Blow it out with AIR."
+      },
+      "chant": {
+        "bpm": 96,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Ar",
+            "dur": 0.5
+          },
+          {
+            "syl": "gen",
+            "dur": 0.5
+          },
+          {
+            "syl": "ti",
+            "dur": 1
+          },
+          {
+            "syl": "na",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Bueno",
+            "dur": 2,
+            "notes": [
+              60,
+              64
+            ],
+            "hit": "raspberry",
+            "cue": "BWAY-no"
+          },
+          {
+            "chunk": "s",
+            "dur": 1,
+            "notes": [
+              62
+            ],
+            "hit": null,
+            "cue": "S!"
+          },
+          {
+            "chunk": "Air",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "whoosh",
+            "cue": "AIR!"
+          },
+          {
+            "chunk": "es",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": null,
+            "cue": "E-S!"
+          }
+        ],
+        "shout": "B-U-E: U before E! AIR, plus E-S!"
+      }
+    },
+    {
+      "id": "bolivia",
+      "country": "Bolivia",
+      "capital": "Sucre",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Su",
+          "cre"
+        ]
+      ],
+      "traps": [
+        "C, not K or S.",
+        "Ends in CRE, like CREam (not 'cer')."
+      ],
+      "story": {
+        "countryCue": "BOWL-ivia",
+        "segments": [
+          {
+            "t": "BOWL",
+            "k": "country"
+          },
+          {
+            "t": "-ivia: a giant bowl of ",
+            "k": "plain"
+          },
+          {
+            "t": "SU",
+            "k": "chunk"
+          },
+          {
+            "t": "gar ",
+            "k": "plain"
+          },
+          {
+            "t": "CRE",
+            "k": "trap"
+          },
+          {
+            "t": "am. No spoon. Use your face.",
+            "k": "plain"
+          }
+        ],
+        "text": "BOWL-ivia: a giant bowl of SUgar CREam. No spoon. Use your face.",
+        "say": "Bowl-ivia: a giant bowl of sugar cream. No spoon. Use your face.",
+        "fact": "'Sucre' is also the French word for sugar."
+      },
+      "picture": {
+        "scene": "A giant cereal bowl. S and U are two sugar cubes stacked in the bowl; C-R-E are piped in whipped cream on top and drip down the side. A face-shaped dent in the cream.",
+        "backdrop": [
+          "🥣",
+          "🤤"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 2,
+            "letters": "Su",
+            "becomes": "Two white sugar cubes with the letters stamped on them",
+            "emoji": "🧊",
+            "motion": "drop"
+          },
+          {
+            "word": 0,
+            "start": 2,
+            "len": 3,
+            "letters": "cre",
+            "becomes": "Letters piped in whipped cream, dripping",
+            "emoji": "🍦",
+            "motion": "drip"
+          }
+        ],
+        "caption": "SUgar + CREam = SUCRE"
+      },
+      "chant": {
+        "bpm": 100,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Bo",
+            "dur": 0.5
+          },
+          {
+            "syl": "li",
+            "dur": 1
+          },
+          {
+            "syl": "via",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Su",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": null,
+            "cue": "SU"
+          },
+          {
+            "chunk": "cre",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "ding",
+            "cue": "CRE!"
+          }
+        ],
+        "shout": "S-U! C-R-E! Sugar cream!"
+      },
+      "bonus": {
+        "capital": "La Paz",
+        "chunks": [
+          [
+            "La"
+          ],
+          [
+            "Paz"
+          ]
+        ],
+        "line": "Bonus capital: LAP up the whole bowl, from A to Z = LA PAZ. (The gap goes after LA.)"
+      }
+    },
+    {
+      "id": "chile",
+      "country": "Chile",
+      "capital": "Santiago",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Sant",
+          "i",
+          "a",
+          "go"
+        ]
+      ],
+      "traps": [
+        "I before A: 'I... A... GO!'",
+        "SANT, not SAINT.",
+        "One word, no space."
+      ],
+      "story": {
+        "countryCue": "CHILE pepper",
+        "segments": [
+          {
+            "t": "A red-hot ",
+            "k": "plain"
+          },
+          {
+            "t": "CHILE",
+            "k": "country"
+          },
+          {
+            "t": " pepper! ",
+            "k": "plain"
+          },
+          {
+            "t": "SANT",
+            "k": "chunk"
+          },
+          {
+            "t": "a took one bite. \"",
+            "k": "plain"
+          },
+          {
+            "t": "I",
+            "k": "trap"
+          },
+          {
+            "t": "... ",
+            "k": "plain"
+          },
+          {
+            "t": "A",
+            "k": "trap"
+          },
+          {
+            "t": "... ",
+            "k": "plain"
+          },
+          {
+            "t": "GO",
+            "k": "chunk"
+          },
+          {
+            "t": "!\" he yelled, sprinting for the bathroom.",
+            "k": "plain"
+          }
+        ],
+        "text": "A red-hot CHILE pepper! SANTa took one bite. \"I... A... GO!\" he yelled, sprinting for the bathroom.",
+        "say": "A red-hot chile pepper! Santa took one bite. I... A... Go! he yelled, sprinting for the bathroom."
+      },
+      "picture": {
+        "scene": "SANTIAGO in a row. The S wears a Santa hat. The dot of the i is a flame. The second A sweats. The last two letters, GO, lean forward with speed lines, racing toward a toilet at the right edge.",
+        "backdrop": [
+          "🌶️",
+          "🚽"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 1,
+            "letters": "S",
+            "becomes": "A Santa hat sits on top of the S",
+            "emoji": "🎅",
+            "motion": "wobble"
+          },
+          {
+            "word": 0,
+            "start": 4,
+            "len": 1,
+            "letters": "i",
+            "becomes": "The dot of the i is a flame",
+            "emoji": "🔥",
+            "motion": "pulse"
+          },
+          {
+            "word": 0,
+            "start": 5,
+            "len": 1,
+            "letters": "a",
+            "becomes": "This A sweats, steam shooting from its point",
+            "emoji": "🥵",
+            "motion": "shake"
+          },
+          {
+            "word": 0,
+            "start": 6,
+            "len": 2,
+            "letters": "go",
+            "becomes": "These letters lean forward with speed lines behind them",
+            "emoji": "💨",
+            "motion": "slide"
+          }
+        ],
+        "caption": "SANT... I... A... GO!"
+      },
+      "chant": {
+        "bpm": 112,
+        "groove": "gallop",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Chi",
+            "dur": 1
+          },
+          {
+            "syl": "le",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Sant",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "SANT"
+          },
+          {
+            "chunk": "i",
+            "dur": 0.5,
+            "notes": [
+              64
+            ],
+            "hit": "zap",
+            "cue": "I!"
+          },
+          {
+            "chunk": "a",
+            "dur": 0.5,
+            "notes": [
+              67
+            ],
+            "hit": "zap",
+            "cue": "A!"
+          },
+          {
+            "chunk": "go",
+            "dur": 1,
+            "notes": [
+              72
+            ],
+            "hit": "whoosh",
+            "cue": "GO!"
+          }
+        ],
+        "shout": "S-A-N-T! I! A! GO!"
+      }
+    },
+    {
+      "id": "colombia",
+      "country": "Colombia",
+      "capital": "Bogotá",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Bo",
+          "got",
+          "á"
+        ]
+      ],
+      "traps": [
+        "The middle is GOT, with an O. Never 'Bogata'.",
+        "O, O, then A: both nostrils are O's.",
+        "One T."
+      ],
+      "story": {
+        "countryCue": "COLO-mbia: COLOssal",
+        "segments": [
+          {
+            "t": "In ",
+            "k": "plain"
+          },
+          {
+            "t": "COLO",
+            "k": "country"
+          },
+          {
+            "t": "mbia, ",
+            "k": "plain"
+          },
+          {
+            "t": "BO",
+            "k": "chunk"
+          },
+          {
+            "t": " ",
+            "k": "plain"
+          },
+          {
+            "t": "GOT",
+            "k": "trap"
+          },
+          {
+            "t": " ",
+            "k": "plain"
+          },
+          {
+            "t": "A",
+            "k": "chunk"
+          },
+          {
+            "t": " COLOssal booger. It needed its own seat on the bus.",
+            "k": "plain"
+          }
+        ],
+        "text": "In COLOmbia, BO GOT A COLOssal booger. It needed its own seat on the bus.",
+        "say": "In Colombia, Bo got a colossal booger. It needed its own seat on the bus."
+      },
+      "picture": {
+        "scene": "A huge cartoon nose seen from the front. The two O's of BOGOTÁ are its nostrils, with the G as the bridge between them. A green booger stretches down from the second O.",
+        "backdrop": [
+          "👃",
+          "🚌"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 1,
+            "len": 1,
+            "letters": "o",
+            "becomes": "Left nostril: the O is a dark round nostril hole",
+            "emoji": "⚫",
+            "motion": "pulse"
+          },
+          {
+            "word": 0,
+            "start": 3,
+            "len": 1,
+            "letters": "o",
+            "becomes": "Right nostril: a green booger hangs from this O, stretching and snapping back",
+            "emoji": "🟢",
+            "motion": "drip"
+          }
+        ],
+        "caption": "Two O nostrils. BO GOT A booger."
+      },
+      "chant": {
+        "bpm": 92,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Co",
+            "dur": 0.5
+          },
+          {
+            "syl": "lom",
+            "dur": 1
+          },
+          {
+            "syl": "bia",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Bo",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "BO"
+          },
+          {
+            "chunk": "got",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": "boing",
+            "cue": "GOT"
+          },
+          {
+            "chunk": "á",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "pop",
+            "cue": "A!"
+          }
+        ],
+        "shout": "BO! GOT! A! O, O, then A!"
+      }
+    },
+    {
+      "id": "costa-rica",
+      "country": "Costa Rica",
+      "capital": "San José",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "San"
+        ],
+        [
+          "Jo",
+          "sé"
+        ]
+      ],
+      "traps": [
+        "J, not H: it's a J-hook, not a HOSE.",
+        "cOSta → jOSé: both have O-S.",
+        "Two words: SAN + JOSÉ."
+      ],
+      "story": {
+        "countryCue": "Costa Rica = rich coast",
+        "segments": [
+          {
+            "t": "COSTA RICA",
+            "k": "country"
+          },
+          {
+            "t": " = rich coast. ",
+            "k": "plain"
+          },
+          {
+            "t": "SAN",
+            "k": "chunk"
+          },
+          {
+            "t": " can't fish up gold with a HOSE. He needs a hook shaped like a J: ",
+            "k": "plain"
+          },
+          {
+            "t": "JO",
+            "k": "trap"
+          },
+          {
+            "t": "-",
+            "k": "plain"
+          },
+          {
+            "t": "SÉ",
+            "k": "chunk"
+          },
+          {
+            "t": ".",
+            "k": "plain"
+          }
+        ],
+        "text": "COSTA RICA = rich coast. SAN can't fish up gold with a HOSE. He needs a hook shaped like a J: JO-SÉ.",
+        "say": "Costa Rica means rich coast. San can't fish up gold with a hose. He needs a hook shaped like a J: José.",
+        "fact": "Costa Rica means 'rich coast' in Spanish."
+      },
+      "picture": {
+        "scene": "Sea and a strip of beach. The J of JOSÉ hangs from a fishing line as a hook, bobbing; the O right after it is a gold coin caught on the hook. A tangled garden hose lies on the sand with a red X over it.",
+        "backdrop": [
+          "🌊",
+          "🏖️",
+          "🚫"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 1,
+            "letters": "S",
+            "becomes": "A small gold halo floats over the S (San = saint)",
+            "emoji": "😇",
+            "motion": "float"
+          },
+          {
+            "word": 1,
+            "start": 0,
+            "len": 1,
+            "letters": "J",
+            "becomes": "The J is a fishing hook hanging on a line from the top of the screen",
+            "emoji": "🪝",
+            "motion": "bounce"
+          },
+          {
+            "word": 1,
+            "start": 1,
+            "len": 1,
+            "letters": "o",
+            "becomes": "The O is a shiny gold coin caught on the J",
+            "emoji": "🪙",
+            "motion": "pulse"
+          }
+        ],
+        "caption": "J is the hook. O is the gold. No hose."
+      },
+      "chant": {
+        "bpm": 100,
+        "groove": "skip",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Cos",
+            "dur": 0.5
+          },
+          {
+            "syl": "ta",
+            "dur": 0.5
+          },
+          {
+            "syl": "Ri",
+            "dur": 0.5
+          },
+          {
+            "syl": "ca",
+            "dur": 0.5
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "San",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "SAN"
+          },
+          {
+            "chunk": "Jo",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "splash",
+            "cue": "J-O!"
+          },
+          {
+            "chunk": "sé",
+            "dur": 1,
+            "notes": [
+              72
+            ],
+            "hit": "ding",
+            "cue": "S-E!"
+          }
+        ],
+        "shout": "J, not H! J-O-S-E!"
+      }
+    },
+    {
+      "id": "cuba",
+      "country": "Cuba",
+      "capital": "La Habana",
+      "alsoAccepted": [
+        "Havana"
+      ],
+      "chunks": [
+        [
+          "La"
+        ],
+        [
+          "Ha",
+          "bana"
+        ]
+      ],
+      "traps": [
+        "B, not V: CuBa lends its B to HaBana.",
+        "Starts with LA (two words).",
+        "BANA = banana with the last NA bitten off. One N.",
+        "Every vowel is an A."
+      ],
+      "story": {
+        "countryCue": "CUBE-a",
+        "segments": [
+          {
+            "t": "In ",
+            "k": "plain"
+          },
+          {
+            "t": "CUBE",
+            "k": "country"
+          },
+          {
+            "t": "-a, bananas grow in cubes. One sings \"",
+            "k": "plain"
+          },
+          {
+            "t": "LA",
+            "k": "chunk"
+          },
+          {
+            "t": "!\", laughs \"",
+            "k": "plain"
+          },
+          {
+            "t": "HA",
+            "k": "chunk"
+          },
+          {
+            "t": "!\" and gets its end bitten off: ",
+            "k": "plain"
+          },
+          {
+            "t": "BANA",
+            "k": "trap"
+          },
+          {
+            "t": ".",
+            "k": "plain"
+          }
+        ],
+        "text": "In CUBE-a, bananas grow in cubes. One sings \"LA!\", laughs \"HA!\" and gets its end bitten off: BANA.",
+        "say": "In Cube-a, bananas grow in cubes. One sings La!, laughs Ha!, and gets its end bitten off: bana."
+      },
+      "picture": {
+        "scene": "A big ice cube. On top, the letters B-A-N-A are banana-yellow, with a bite mark after the last A where the 'NA' used to be. Music notes rise from LA; HA shakes with laughter.",
+        "backdrop": [
+          "🧊",
+          "🍌"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 2,
+            "letters": "La",
+            "becomes": "Music notes float up from these two letters",
+            "emoji": "🎵",
+            "motion": "float"
+          },
+          {
+            "word": 1,
+            "start": 0,
+            "len": 2,
+            "letters": "Ha",
+            "becomes": "These two letters shake with laughter",
+            "emoji": "😂",
+            "motion": "shake"
+          },
+          {
+            "word": 1,
+            "start": 2,
+            "len": 1,
+            "letters": "b",
+            "becomes": "Drawn extra bold, sitting on the ice cube: Cuba's B",
+            "emoji": "🧊",
+            "motion": "pulse"
+          },
+          {
+            "word": 1,
+            "start": 3,
+            "len": 3,
+            "letters": "ana",
+            "becomes": "Banana-yellow letters; a bite mark after the last A",
+            "emoji": "🍌",
+            "motion": "wobble"
+          }
+        ],
+        "caption": "LA! HA! BANA(na). It's CuBa's B."
+      },
+      "chant": {
+        "bpm": 104,
+        "groove": "skip",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Cu",
+            "dur": 1
+          },
+          {
+            "syl": "ba",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "La",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "ding",
+            "cue": "LA!"
+          },
+          {
+            "chunk": "Ha",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": "boing",
+            "cue": "HA!"
+          },
+          {
+            "chunk": "bana",
+            "dur": 2,
+            "notes": [
+              60,
+              60
+            ],
+            "hit": "boom",
+            "cue": "BA-NA"
+          }
+        ],
+        "shout": "LA! HA! B-A-N-A! B like Cuba!"
+      }
+    },
+    {
+      "id": "dominican-republic",
+      "country": "Dominican Republic",
+      "capital": "Santo Domingo",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "San",
+          "to"
+        ],
+        [
+          "Domin",
+          "go"
+        ]
+      ],
+      "traps": [
+        "SANTO ends in O (not Santa, not just San): TO-pple.",
+        "DOMINican → DOMINgo: same first five letters.",
+        "DOMIN + GO, nothing in between (not 'Dominigo')."
+      ],
+      "story": {
+        "countryCue": "DOMIN-ican = DOMIN-oes",
+        "segments": [
+          {
+            "t": "DOMIN",
+            "k": "country"
+          },
+          {
+            "t": "ican → dominoes! ",
+            "k": "plain"
+          },
+          {
+            "t": "SAN",
+            "k": "chunk"
+          },
+          {
+            "t": " ",
+            "k": "plain"
+          },
+          {
+            "t": "TO",
+            "k": "trap"
+          },
+          {
+            "t": "pples 10,000 ",
+            "k": "plain"
+          },
+          {
+            "t": "DOMIN",
+            "k": "chunk"
+          },
+          {
+            "t": "oes with one giant sneeze. ",
+            "k": "plain"
+          },
+          {
+            "t": "GO",
+            "k": "chunk"
+          },
+          {
+            "t": "!",
+            "k": "plain"
+          }
+        ],
+        "text": "DOMINican → dominoes! SAN TOpples 10,000 DOMINoes with one giant sneeze. GO!",
+        "say": "Dominican, dominoes! San topples ten thousand dominoes with one giant sneeze. Go!"
+      },
+      "picture": {
+        "scene": "Every letter of SANTO DOMINGO is printed on its own standing domino tile. All three O's are single black domino dots. A sneeze cloud hits the S and the tiles fall left to right.",
+        "backdrop": [
+          "🤧",
+          "💥"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 1,
+            "letters": "S",
+            "becomes": "A small gold halo floats over the S (San = saint)",
+            "emoji": "😇",
+            "motion": "float"
+          },
+          {
+            "word": 0,
+            "start": 4,
+            "len": 1,
+            "letters": "o",
+            "becomes": "This O is one black domino dot on its tile",
+            "emoji": "⚫",
+            "motion": "topple"
+          },
+          {
+            "word": 1,
+            "start": 1,
+            "len": 1,
+            "letters": "o",
+            "becomes": "This O is one black domino dot on its tile",
+            "emoji": "⚫",
+            "motion": "topple"
+          },
+          {
+            "word": 1,
+            "start": 6,
+            "len": 1,
+            "letters": "o",
+            "becomes": "This O is one black domino dot on its tile",
+            "emoji": "⚫",
+            "motion": "topple"
+          }
+        ],
+        "caption": "DOMINican → DOMIN-GO! SantO ends in a dot."
+      },
+      "chant": {
+        "bpm": 120,
+        "groove": "gallop",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Do",
+            "dur": 0.5
+          },
+          {
+            "syl": "mi",
+            "dur": 0.5
+          },
+          {
+            "syl": "ni",
+            "dur": 0.5
+          },
+          {
+            "syl": "can",
+            "dur": 0.5
+          },
+          {
+            "syl": "Re",
+            "dur": 0.5
+          },
+          {
+            "syl": "pub",
+            "dur": 0.5
+          },
+          {
+            "syl": "lic",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "San",
+            "dur": 1,
+            "notes": [
+              72
+            ],
+            "hit": null,
+            "cue": "SAN"
+          },
+          {
+            "chunk": "to",
+            "dur": 1,
+            "notes": [
+              69
+            ],
+            "hit": "click",
+            "cue": "TO!"
+          },
+          {
+            "chunk": "Domin",
+            "dur": 1,
+            "notes": [
+              67,
+              64
+            ],
+            "hit": "click",
+            "cue": "DOM-in"
+          },
+          {
+            "chunk": "go",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": "boom",
+            "cue": "GO!"
+          }
+        ],
+        "shout": "S-A-N-T-O! DOMIN, GO!"
+      }
+    },
+    {
+      "id": "ecuador",
+      "country": "Ecuador",
+      "capital": "Quito",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Qu",
+          "ito"
+        ]
+      ],
+      "traps": [
+        "QU, not K: the QU is in eQUator and in mosQUITO.",
+        "One T, ends in O: mos-QUITO."
+      ],
+      "story": {
+        "countryCue": "Ecuador = equator",
+        "segments": [
+          {
+            "t": "ECUADOR",
+            "k": "country"
+          },
+          {
+            "t": " means equator. It's so hot there, a mos",
+            "k": "plain"
+          },
+          {
+            "t": "QU",
+            "k": "trap"
+          },
+          {
+            "t": "ITO",
+            "k": "chunk"
+          },
+          {
+            "t": "'s \"mos\" melted off. What's left still bites.",
+            "k": "plain"
+          }
+        ],
+        "text": "ECUADOR means equator. It's so hot there, a mosQUITO's \"mos\" melted off. What's left still bites.",
+        "say": "Ecuador means equator. It's so hot there, a mosquito's moss melted off. What's left still bites: Quito.",
+        "fact": "Ecuador is the Spanish word for equator, and Quito sits almost on it."
+      },
+      "picture": {
+        "scene": "The Q is a little globe with a red equator line across its middle; the Q's tail is a mosquito's stinger. To the left, a melted puddle with the faded letters 'mos' in it. A sun overhead.",
+        "backdrop": [
+          "☀️",
+          "🦟",
+          "💧"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 1,
+            "letters": "Q",
+            "becomes": "The bowl of the Q is a globe with a red equator line; its tail is a mosquito stinger",
+            "emoji": "🌍",
+            "motion": "pulse"
+          },
+          {
+            "word": 0,
+            "start": 1,
+            "len": 1,
+            "letters": "u",
+            "becomes": "The U is a cup catching drops of sweat",
+            "emoji": "💧",
+            "motion": "drip"
+          }
+        ],
+        "caption": "mos-QUITO on the eQUator. Q-U!"
+      },
+      "chant": {
+        "bpm": 108,
+        "groove": "skip",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "E",
+            "dur": 0.5
+          },
+          {
+            "syl": "cua",
+            "dur": 0.5
+          },
+          {
+            "syl": "dor",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Qu",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "buzz",
+            "cue": "Q-U!"
+          },
+          {
+            "chunk": "ito",
+            "dur": 1,
+            "notes": [
+              64,
+              60
+            ],
+            "hit": "pop",
+            "cue": "EE-toe"
+          }
+        ],
+        "shout": "Q-U! Q-U! I-T-O!"
+      }
+    },
+    {
+      "id": "el-salvador",
+      "country": "El Salvador",
+      "capital": "San Salvador",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "San"
+        ],
+        [
+          "Sal",
+          "va",
+          "dor"
+        ]
+      ],
+      "traps": [
+        "Swap EL for SAN. Everything else is copied from the country.",
+        "SAL-VA-DOR ends in DOR (no E after it).",
+        "Two words."
+      ],
+      "story": {
+        "countryCue": "EL Salvador",
+        "segments": [
+          {
+            "t": "EL SALVADOR",
+            "k": "country"
+          },
+          {
+            "t": " did the homework. Lazy ",
+            "k": "plain"
+          },
+          {
+            "t": "SAN",
+            "k": "trap"
+          },
+          {
+            "t": " copied it: erased EL, wrote his own name, kept ",
+            "k": "plain"
+          },
+          {
+            "t": "SAL",
+            "k": "chunk"
+          },
+          {
+            "t": "-",
+            "k": "plain"
+          },
+          {
+            "t": "VA",
+            "k": "chunk"
+          },
+          {
+            "t": "-",
+            "k": "plain"
+          },
+          {
+            "t": "DOR",
+            "k": "chunk"
+          },
+          {
+            "t": ".",
+            "k": "plain"
+          }
+        ],
+        "text": "EL SALVADOR did the homework. Lazy SAN copied it: erased EL, wrote his own name, kept SAL-VA-DOR.",
+        "say": "El Salvador did the homework. Lazy San copied it: erased El, wrote his own name, and kept Salvador."
+      },
+      "picture": {
+        "scene": "A lined homework page titled EL SALVADOR. An eraser rubs out EL; a pencil scribbles SAN in the gap in messy handwriting. SALVADOR stays in neat print.",
+        "backdrop": [
+          "📄",
+          "✏️"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 3,
+            "letters": "San",
+            "becomes": "Messy pencil handwriting over a rubbed-out, still faintly visible EL; a tiny halo over the S",
+            "emoji": "✏️",
+            "motion": "pop"
+          }
+        ],
+        "caption": "Erase EL. Write SAN. Done."
+      },
+      "chant": {
+        "bpm": 96,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "El",
+            "dur": 1
+          },
+          {
+            "syl": "Sal",
+            "dur": 0.5
+          },
+          {
+            "syl": "va",
+            "dur": 0.5
+          },
+          {
+            "syl": "dor",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "San",
+            "dur": 1,
+            "notes": [
+              72
+            ],
+            "hit": "scratch",
+            "cue": "SAN!"
+          },
+          {
+            "chunk": "Sal",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "SAL"
+          },
+          {
+            "chunk": "va",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": null,
+            "cue": "VA"
+          },
+          {
+            "chunk": "dor",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": null,
+            "cue": "DOR"
+          }
+        ],
+        "shout": "No EL! SAN! SAL-VA-DOR!"
+      }
+    },
+    {
+      "id": "equatorial-guinea",
+      "country": "Equatorial Guinea",
+      "capital": "Malabo",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Ma",
+          "lab",
+          "o"
+        ]
+      ],
+      "traps": [
+        "MA + LAB + O: the vowels go A, A, O (not 'Malobo').",
+        "One L, one B.",
+        "Ends in a single O."
+      ],
+      "story": {
+        "countryCue": "Equatorial GUINEA pig",
+        "segments": [
+          {
+            "t": "The Equatorial ",
+            "k": "plain"
+          },
+          {
+            "t": "GUINEA",
+            "k": "country"
+          },
+          {
+            "t": " pig runs ",
+            "k": "plain"
+          },
+          {
+            "t": "MA",
+            "k": "chunk"
+          },
+          {
+            "t": "'s ",
+            "k": "plain"
+          },
+          {
+            "t": "LAB",
+            "k": "trap"
+          },
+          {
+            "t": ". He mixes two potions: \"",
+            "k": "plain"
+          },
+          {
+            "t": "O",
+            "k": "trap"
+          },
+          {
+            "t": "!\" No more eyebrows.",
+            "k": "plain"
+          }
+        ],
+        "text": "The Equatorial GUINEA pig runs MA's LAB. He mixes two potions: \"O!\" No more eyebrows.",
+        "say": "The Equatorial Guinea pig runs Ma's lab. He mixes two potions. Oh! No more eyebrows."
+      },
+      "picture": {
+        "scene": "A lab bench. Both A's are cone-shaped lab flasks bubbling green. The O is the wide-open mouth of a guinea pig in a lab coat, eyebrows singed off, smoke rising.",
+        "backdrop": [
+          "🐹",
+          "🥼",
+          "💥"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 1,
+            "len": 1,
+            "letters": "a",
+            "becomes": "The A is a cone-shaped lab flask, bubbling",
+            "emoji": "⚗️",
+            "motion": "pulse"
+          },
+          {
+            "word": 0,
+            "start": 3,
+            "len": 1,
+            "letters": "a",
+            "becomes": "The A is a second cone-shaped lab flask, bubbling",
+            "emoji": "⚗️",
+            "motion": "pulse"
+          },
+          {
+            "word": 0,
+            "start": 5,
+            "len": 1,
+            "letters": "o",
+            "becomes": "The O is the guinea pig's shocked round mouth",
+            "emoji": "😮",
+            "motion": "pop"
+          }
+        ],
+        "caption": "MA's LAB... O! (A, A, then O)"
+      },
+      "chant": {
+        "bpm": 100,
+        "groove": "stomp",
+        "lang": "es-ES",
+        "call": [
+          {
+            "syl": "E",
+            "dur": 0.5
+          },
+          {
+            "syl": "qua",
+            "dur": 0.5
+          },
+          {
+            "syl": "to",
+            "dur": 0.5
+          },
+          {
+            "syl": "ri",
+            "dur": 0.5
+          },
+          {
+            "syl": "al",
+            "dur": 0.5
+          },
+          {
+            "syl": "Gui",
+            "dur": 0.5
+          },
+          {
+            "syl": "nea",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Ma",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "MA"
+          },
+          {
+            "chunk": "lab",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": "pop",
+            "cue": "LAB"
+          },
+          {
+            "chunk": "o",
+            "dur": 2,
+            "notes": [
+              72
+            ],
+            "hit": "boom",
+            "cue": "O!"
+          }
+        ],
+        "shout": "MA! LAB! O! A, A, O!"
+      }
+    },
+    {
+      "id": "guatemala",
+      "country": "Guatemala",
+      "capital": "Ciudad de Guatemala",
+      "alsoAccepted": [
+        "Guatemala City"
+      ],
+      "chunks": [
+        [
+          "C",
+          "i",
+          "u",
+          "dad"
+        ],
+        [
+          "de"
+        ],
+        [
+          "Gu",
+          "ate",
+          "mala"
+        ]
+      ],
+      "traps": [
+        "C-I-U: City Is Under. I comes before U.",
+        "ciuDAD ends in the word DAD: D on both ends.",
+        "Don't drop the little DE (DEfinitely).",
+        "GU-ATE-MALA: 'ate' in the middle (not 'Guatamala')."
+      ],
+      "story": {
+        "countryCue": "GU-ATE-MALA",
+        "segments": [
+          {
+            "t": "GUATEMALA",
+            "k": "country"
+          },
+          {
+            "t": ": the ",
+            "k": "plain"
+          },
+          {
+            "t": "C",
+            "k": "trap"
+          },
+          {
+            "t": "ity ",
+            "k": "plain"
+          },
+          {
+            "t": "I",
+            "k": "trap"
+          },
+          {
+            "t": "s ",
+            "k": "plain"
+          },
+          {
+            "t": "U",
+            "k": "trap"
+          },
+          {
+            "t": "nder ",
+            "k": "plain"
+          },
+          {
+            "t": "DAD",
+            "k": "chunk"
+          },
+          {
+            "t": ", ",
+            "k": "plain"
+          },
+          {
+            "t": "DE",
+            "k": "chunk"
+          },
+          {
+            "t": "finitely. His ",
+            "k": "plain"
+          },
+          {
+            "t": "GU",
+            "k": "trap"
+          },
+          {
+            "t": "t ",
+            "k": "plain"
+          },
+          {
+            "t": "ATE",
+            "k": "trap"
+          },
+          {
+            "t": " something ",
+            "k": "plain"
+          },
+          {
+            "t": "MALA",
+            "k": "chunk"
+          },
+          {
+            "t": " (bad), so he had to sit. Hard.",
+            "k": "plain"
+          }
+        ],
+        "text": "GUATEMALA: the City Is Under DAD, DEfinitely. His GUt ATE something MALA (bad), so he had to sit. Hard.",
+        "say": "Guatemala: the city is under Dad, definitely. His gut ate something mala, that's bad, so he had to sit. Hard.",
+        "fact": "Ciudad means 'city' and mala means 'bad' in Spanish."
+      },
+      "picture": {
+        "scene": "A giant Dad sits on a tiny city. C, I and U are three squashed skyscrapers poking out from under him. DAD is printed on his T-shirt. His belly is see-through green, with ATE gurgling inside.",
+        "backdrop": [
+          "🏙️",
+          "🤢"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 3,
+            "letters": "Ciu",
+            "becomes": "Three squashed skyscrapers, one letter on each, flattened under Dad",
+            "emoji": "🏙️",
+            "motion": "squash"
+          },
+          {
+            "word": 0,
+            "start": 3,
+            "len": 3,
+            "letters": "dad",
+            "becomes": "Printed across the chest of Dad's T-shirt",
+            "emoji": "👨",
+            "motion": "bounce"
+          },
+          {
+            "word": 2,
+            "start": 2,
+            "len": 3,
+            "letters": "ate",
+            "becomes": "These letters float inside Dad's green, gurgling belly",
+            "emoji": "🤢",
+            "motion": "wobble"
+          }
+        ],
+        "caption": "City Is Under DAD, DEfinitely. GUt ATE MALA."
+      },
+      "chant": {
+        "bpm": 92,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Gua",
+            "dur": 0.5
+          },
+          {
+            "syl": "te",
+            "dur": 0.5
+          },
+          {
+            "syl": "ma",
+            "dur": 1
+          },
+          {
+            "syl": "la",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "C",
+            "dur": 0.5,
+            "notes": [
+              60
+            ],
+            "hit": "click",
+            "cue": "C!"
+          },
+          {
+            "chunk": "i",
+            "dur": 0.5,
+            "notes": [
+              62
+            ],
+            "hit": "click",
+            "cue": "I!"
+          },
+          {
+            "chunk": "u",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": "click",
+            "cue": "U!"
+          },
+          {
+            "chunk": "dad",
+            "dur": 1,
+            "notes": [
+              55
+            ],
+            "hit": "thud",
+            "cue": "DAD!"
+          },
+          {
+            "chunk": "de",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "D-E"
+          },
+          {
+            "chunk": "Gu",
+            "dur": 1,
+            "notes": [
+              62
+            ],
+            "hit": "raspberry",
+            "cue": "GU"
+          },
+          {
+            "chunk": "ate",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": null,
+            "cue": "ATE"
+          },
+          {
+            "chunk": "mala",
+            "dur": 2,
+            "notes": [
+              62,
+              60
+            ],
+            "hit": null,
+            "cue": "MA-LA"
+          }
+        ],
+        "shout": "C-I-U, DAD! D-E! GU, ATE, MALA!"
+      }
+    },
+    {
+      "id": "honduras",
+      "country": "Honduras",
+      "capital": "Tegucigalpa",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Te",
+          "gu",
+          "ci",
+          "gal",
+          "pa"
+        ]
+      ],
+      "traps": [
+        "GU then CI: the guys get in before the city gal (not 'Tegusi', not 'Teguchi').",
+        "CI with a C, like CIty.",
+        "GAL with an A (not 'gul').",
+        "Five chunks: TE-GU-CI-GAL-PA."
+      ],
+      "story": {
+        "countryCue": "HONDA-ras",
+        "segments": [
+          {
+            "t": "One tiny ",
+            "k": "plain"
+          },
+          {
+            "t": "HONDA",
+            "k": "country"
+          },
+          {
+            "t": "-ras hatchback holds ",
+            "k": "plain"
+          },
+          {
+            "t": "TE",
+            "k": "chunk"
+          },
+          {
+            "t": "n ",
+            "k": "plain"
+          },
+          {
+            "t": "GU",
+            "k": "trap"
+          },
+          {
+            "t": "ys, a ",
+            "k": "plain"
+          },
+          {
+            "t": "CI",
+            "k": "trap"
+          },
+          {
+            "t": "ty ",
+            "k": "plain"
+          },
+          {
+            "t": "GAL",
+            "k": "trap"
+          },
+          {
+            "t": " and ",
+            "k": "plain"
+          },
+          {
+            "t": "PA",
+            "k": "chunk"
+          },
+          {
+            "t": ". Honk if you can breathe.",
+            "k": "plain"
+          }
+        ],
+        "text": "One tiny HONDA-ras hatchback holds TEn GUys, a CIty GAL and PA. Honk if you can breathe.",
+        "say": "One tiny Honda-ras hatchback holds ten guys, a city gal, and Pa. Honk if you can breathe."
+      },
+      "picture": {
+        "scene": "A tiny hatchback with five windows in a row. Each window holds one chunk: TE, GU, CI, GAL, PA. Arms, legs and squished faces press against the glass; the car sags and honks.",
+        "backdrop": [
+          "🚗",
+          "📯"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 2,
+            "len": 2,
+            "letters": "gu",
+            "becomes": "Window 2: packed with squished guys' faces",
+            "emoji": "😬",
+            "motion": "bounce"
+          },
+          {
+            "word": 0,
+            "start": 4,
+            "len": 2,
+            "letters": "ci",
+            "becomes": "Window 3: a tiny city skyline behind the letters",
+            "emoji": "🏙️",
+            "motion": "bounce"
+          },
+          {
+            "word": 0,
+            "start": 6,
+            "len": 3,
+            "letters": "gal",
+            "becomes": "Window 4: a girl waving out of it",
+            "emoji": "👋",
+            "motion": "bounce"
+          }
+        ],
+        "caption": "TEn GUys, a CIty GAL and PA."
+      },
+      "chant": {
+        "bpm": 116,
+        "groove": "gallop",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Hon",
+            "dur": 0.5
+          },
+          {
+            "syl": "du",
+            "dur": 1
+          },
+          {
+            "syl": "ras",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Te",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "TE"
+          },
+          {
+            "chunk": "gu",
+            "dur": 1,
+            "notes": [
+              62
+            ],
+            "hit": "honk",
+            "cue": "GU"
+          },
+          {
+            "chunk": "ci",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": "honk",
+            "cue": "CI"
+          },
+          {
+            "chunk": "gal",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "ding",
+            "cue": "GAL"
+          },
+          {
+            "chunk": "pa",
+            "dur": 1,
+            "notes": [
+              72
+            ],
+            "hit": "boom",
+            "cue": "PA!"
+          }
+        ],
+        "shout": "TE! GU! CI! GAL! PA!"
+      }
+    },
+    {
+      "id": "mexico",
+      "country": "Mexico",
+      "capital": "Ciudad de México",
+      "alsoAccepted": [
+        "Mexico City"
+      ],
+      "chunks": [
+        [
+          "C",
+          "i",
+          "u",
+          "dad"
+        ],
+        [
+          "de"
+        ],
+        [
+          "Mé",
+          "x",
+          "ico"
+        ]
+      ],
+      "traps": [
+        "C-I-U: City Is Under. I comes before U.",
+        "ciuDAD ends in the word DAD: D on both ends.",
+        "Don't drop the little DE (DEfinitely).",
+        "X in the middle of MÉ-X-ICO: X marks the spot."
+      ],
+      "story": {
+        "countryCue": "MÉ-X-ICO",
+        "segments": [
+          {
+            "t": "MEXICO",
+            "k": "country"
+          },
+          {
+            "t": ": the ",
+            "k": "plain"
+          },
+          {
+            "t": "C",
+            "k": "trap"
+          },
+          {
+            "t": "ity ",
+            "k": "plain"
+          },
+          {
+            "t": "I",
+            "k": "trap"
+          },
+          {
+            "t": "s ",
+            "k": "plain"
+          },
+          {
+            "t": "U",
+            "k": "trap"
+          },
+          {
+            "t": "nder ",
+            "k": "plain"
+          },
+          {
+            "t": "DAD",
+            "k": "chunk"
+          },
+          {
+            "t": ", ",
+            "k": "plain"
+          },
+          {
+            "t": "DE",
+            "k": "chunk"
+          },
+          {
+            "t": "finitely. The map said X marks the spot, so he sat on it: ",
+            "k": "plain"
+          },
+          {
+            "t": "MÉ",
+            "k": "chunk"
+          },
+          {
+            "t": "-",
+            "k": "plain"
+          },
+          {
+            "t": "X",
+            "k": "trap"
+          },
+          {
+            "t": "-",
+            "k": "plain"
+          },
+          {
+            "t": "ICO",
+            "k": "chunk"
+          },
+          {
+            "t": ".",
+            "k": "plain"
+          }
+        ],
+        "text": "MEXICO: the City Is Under DAD, DEfinitely. The map said X marks the spot, so he sat on it: MÉ-X-ICO.",
+        "say": "Mexico: the city is under Dad, definitely. The map said X marks the spot, so he sat on it.",
+        "fact": "Ciudad means 'city' in Spanish."
+      },
+      "picture": {
+        "scene": "A treasure map with a dashed trail leading to a huge red X: the X of MÉXICO. Giant Dad sits right on it, squashing three skyscrapers (C, I, U). DAD is printed on his T-shirt.",
+        "backdrop": [
+          "🗺️",
+          "🏙️"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 3,
+            "letters": "Ciu",
+            "becomes": "Three squashed skyscrapers, one letter on each, flattened under Dad",
+            "emoji": "🏙️",
+            "motion": "squash"
+          },
+          {
+            "word": 0,
+            "start": 3,
+            "len": 3,
+            "letters": "dad",
+            "becomes": "Printed across the chest of Dad's T-shirt",
+            "emoji": "👨",
+            "motion": "bounce"
+          },
+          {
+            "word": 2,
+            "start": 2,
+            "len": 1,
+            "letters": "x",
+            "becomes": "The X is the big red treasure-map X that Dad sits on",
+            "emoji": "❌",
+            "motion": "pulse"
+          }
+        ],
+        "caption": "City Is Under DAD, DEfinitely. X marks the squash."
+      },
+      "chant": {
+        "bpm": 92,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Me",
+            "dur": 0.5
+          },
+          {
+            "syl": "xi",
+            "dur": 0.5
+          },
+          {
+            "syl": "co",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "C",
+            "dur": 0.5,
+            "notes": [
+              60
+            ],
+            "hit": "click",
+            "cue": "C!"
+          },
+          {
+            "chunk": "i",
+            "dur": 0.5,
+            "notes": [
+              62
+            ],
+            "hit": "click",
+            "cue": "I!"
+          },
+          {
+            "chunk": "u",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": "click",
+            "cue": "U!"
+          },
+          {
+            "chunk": "dad",
+            "dur": 1,
+            "notes": [
+              55
+            ],
+            "hit": "thud",
+            "cue": "DAD!"
+          },
+          {
+            "chunk": "de",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "D-E"
+          },
+          {
+            "chunk": "Mé",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": null,
+            "cue": "M-E"
+          },
+          {
+            "chunk": "x",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "zap",
+            "cue": "X!"
+          },
+          {
+            "chunk": "ico",
+            "dur": 2,
+            "notes": [
+              64,
+              60
+            ],
+            "hit": null,
+            "cue": "I-C-O"
+          }
+        ],
+        "shout": "C-I-U, DAD! D-E! M-E, X, I-C-O!"
+      }
+    },
+    {
+      "id": "nicaragua",
+      "country": "Nicaragua",
+      "capital": "Managua",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Man",
+          "agua"
+        ]
+      ],
+      "traps": [
+        "Ends in AGUA, exactly like NicarAGUA: G-U-A (not 'gwa').",
+        "MAN + AGUA.",
+        "Three A's: mAnAguA."
+      ],
+      "story": {
+        "countryCue": "Nicar-AGUA",
+        "segments": [
+          {
+            "t": "Nicar-AGUA",
+            "k": "country"
+          },
+          {
+            "t": " ends in water (agua). So toss a ",
+            "k": "plain"
+          },
+          {
+            "t": "MAN",
+            "k": "chunk"
+          },
+          {
+            "t": " in the ",
+            "k": "plain"
+          },
+          {
+            "t": "AGUA",
+            "k": "trap"
+          },
+          {
+            "t": ". Belly flop!",
+            "k": "plain"
+          }
+        ],
+        "text": "Nicar-AGUA ends in water (agua). So toss a MAN in the AGUA. Belly flop!",
+        "say": "Nicaragua ends in agua, water. So toss a man in the agua. Belly flop!",
+        "fact": "Agua is Spanish for water, and Managua really does sit on a big lake."
+      },
+      "picture": {
+        "scene": "The letters A-G-U-A are blue water with a wavy top edge. M-A-N hangs above in mid belly flop, then drops into them with a splash.",
+        "backdrop": [
+          "🌊",
+          "💦"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 3,
+            "letters": "Man",
+            "becomes": "These three letters fall together as one belly-flopping man in floaties",
+            "emoji": "🏊",
+            "motion": "drop"
+          },
+          {
+            "word": 0,
+            "start": 3,
+            "len": 4,
+            "letters": "agua",
+            "becomes": "Blue water letters with a wavy top edge",
+            "emoji": "🌊",
+            "motion": "wave"
+          }
+        ],
+        "caption": "A MAN in the AGUA (like NicarAGUA)."
+      },
+      "chant": {
+        "bpm": 100,
+        "groove": "skip",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Ni",
+            "dur": 0.5
+          },
+          {
+            "syl": "ca",
+            "dur": 0.5
+          },
+          {
+            "syl": "ra",
+            "dur": 1
+          },
+          {
+            "syl": "gua",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Man",
+            "dur": 1,
+            "notes": [
+              72
+            ],
+            "hit": null,
+            "cue": "MAN"
+          },
+          {
+            "chunk": "agua",
+            "dur": 2,
+            "notes": [
+              64,
+              60
+            ],
+            "hit": "splash",
+            "cue": "A-GUA"
+          }
+        ],
+        "shout": "MAN! A-G-U-A!"
+      }
+    },
+    {
+      "id": "panama",
+      "country": "Panama",
+      "capital": "Ciudad de Panamá",
+      "alsoAccepted": [
+        "Panama City"
+      ],
+      "chunks": [
+        [
+          "C",
+          "i",
+          "u",
+          "dad"
+        ],
+        [
+          "de"
+        ],
+        [
+          "Pan",
+          "a",
+          "má"
+        ]
+      ],
+      "traps": [
+        "C-I-U: City Is Under. I comes before U.",
+        "ciuDAD ends in the word DAD: D on both ends.",
+        "Don't drop the little DE (DEfinitely).",
+        "Every vowel in PAN-A-MA is an A."
+      ],
+      "story": {
+        "countryCue": "PAN-A-MA",
+        "segments": [
+          {
+            "t": "PANAMA",
+            "k": "country"
+          },
+          {
+            "t": ": the ",
+            "k": "plain"
+          },
+          {
+            "t": "C",
+            "k": "trap"
+          },
+          {
+            "t": "ity ",
+            "k": "plain"
+          },
+          {
+            "t": "I",
+            "k": "trap"
+          },
+          {
+            "t": "s ",
+            "k": "plain"
+          },
+          {
+            "t": "U",
+            "k": "trap"
+          },
+          {
+            "t": "nder ",
+            "k": "plain"
+          },
+          {
+            "t": "DAD",
+            "k": "chunk"
+          },
+          {
+            "t": ", ",
+            "k": "plain"
+          },
+          {
+            "t": "DE",
+            "k": "chunk"
+          },
+          {
+            "t": "finitely. He's corking the canal! One ",
+            "k": "plain"
+          },
+          {
+            "t": "PAN",
+            "k": "chunk"
+          },
+          {
+            "t": ", swung by ",
+            "k": "plain"
+          },
+          {
+            "t": "A",
+            "k": "chunk"
+          },
+          {
+            "t": " ",
+            "k": "plain"
+          },
+          {
+            "t": "MA",
+            "k": "chunk"
+          },
+          {
+            "t": ", pops him loose.",
+            "k": "plain"
+          }
+        ],
+        "text": "PANAMA: the City Is Under DAD, DEfinitely. He's corking the canal! One PAN, swung by A MA, pops him loose.",
+        "say": "Panama: the city is under Dad, definitely. He's corking the canal! One pan, swung by a Ma, pops him loose.",
+        "fact": "The Panama Canal cuts across the country and links two oceans."
+      },
+      "picture": {
+        "scene": "A canal with ships lined up honking. Giant Dad is wedged in it like a cork, squashing C, I and U. A frying pan swings behind P-A-N. The three A's of PANAMÁ are all painted the same bright color.",
+        "backdrop": [
+          "🚢",
+          "🍳"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 3,
+            "letters": "Ciu",
+            "becomes": "Three squashed skyscrapers, one letter on each, flattened under Dad",
+            "emoji": "🏙️",
+            "motion": "squash"
+          },
+          {
+            "word": 0,
+            "start": 3,
+            "len": 3,
+            "letters": "dad",
+            "becomes": "Printed across the chest of Dad's T-shirt",
+            "emoji": "👨",
+            "motion": "bounce"
+          },
+          {
+            "word": 2,
+            "start": 0,
+            "len": 3,
+            "letters": "Pan",
+            "becomes": "A frying pan swings behind these three letters",
+            "emoji": "🍳",
+            "motion": "swing"
+          }
+        ],
+        "caption": "City Is Under DAD, DEfinitely. PAN + A + MA."
+      },
+      "chant": {
+        "bpm": 92,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Pa",
+            "dur": 0.5
+          },
+          {
+            "syl": "na",
+            "dur": 0.5
+          },
+          {
+            "syl": "ma",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "C",
+            "dur": 0.5,
+            "notes": [
+              60
+            ],
+            "hit": "click",
+            "cue": "C!"
+          },
+          {
+            "chunk": "i",
+            "dur": 0.5,
+            "notes": [
+              62
+            ],
+            "hit": "click",
+            "cue": "I!"
+          },
+          {
+            "chunk": "u",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": "click",
+            "cue": "U!"
+          },
+          {
+            "chunk": "dad",
+            "dur": 1,
+            "notes": [
+              55
+            ],
+            "hit": "thud",
+            "cue": "DAD!"
+          },
+          {
+            "chunk": "de",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "D-E"
+          },
+          {
+            "chunk": "Pan",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "clang",
+            "cue": "PAN!"
+          },
+          {
+            "chunk": "a",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": null,
+            "cue": "A"
+          },
+          {
+            "chunk": "má",
+            "dur": 2,
+            "notes": [
+              60
+            ],
+            "hit": "pop",
+            "cue": "MA!"
+          }
+        ],
+        "shout": "C-I-U, DAD! D-E! PAN, A, MA!"
+      }
+    },
+    {
+      "id": "paraguay",
+      "country": "Paraguay",
+      "capital": "Asunción",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "A",
+          "sun",
+          "c",
+          "i",
+          "ón"
+        ]
+      ],
+      "traps": [
+        "One S: A + SUN. Never a double S.",
+        "C, not S or T: 'C? I'm ON it!'",
+        "Ends C-I-O-N."
+      ],
+      "story": {
+        "countryCue": "PARA-GUY",
+        "segments": [
+          {
+            "t": "PARA-GUY",
+            "k": "country"
+          },
+          {
+            "t": ", the parachute guy, lands on ",
+            "k": "plain"
+          },
+          {
+            "t": "A",
+            "k": "chunk"
+          },
+          {
+            "t": " ",
+            "k": "plain"
+          },
+          {
+            "t": "SUN",
+            "k": "trap"
+          },
+          {
+            "t": ". \"",
+            "k": "plain"
+          },
+          {
+            "t": "C",
+            "k": "trap"
+          },
+          {
+            "t": "? ",
+            "k": "plain"
+          },
+          {
+            "t": "I",
+            "k": "chunk"
+          },
+          {
+            "t": "'m ",
+            "k": "plain"
+          },
+          {
+            "t": "ON",
+            "k": "chunk"
+          },
+          {
+            "t": " it!\" Too bad his pants are on fire.",
+            "k": "plain"
+          }
+        ],
+        "text": "PARA-GUY, the parachute guy, lands on A SUN. \"C? I'm ON it!\" Too bad his pants are on fire.",
+        "say": "Para-guy, the parachute guy, lands on a sun. See? I'm on it! Too bad his pants are on fire."
+      },
+      "picture": {
+        "scene": "A guy under a parachute lands feet-first on a big yellow sun. The letters S-U-N glow inside the sun. The C is a wide-open eye. The last two letters are on fire.",
+        "backdrop": [
+          "🪂",
+          "☀️"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 1,
+            "letters": "A",
+            "becomes": "A parachute canopy opens above the A, strings running to its point",
+            "emoji": "🪂",
+            "motion": "float"
+          },
+          {
+            "word": 0,
+            "start": 1,
+            "len": 3,
+            "letters": "sun",
+            "becomes": "Glowing letters inside a yellow sun disc",
+            "emoji": "☀️",
+            "motion": "pulse"
+          },
+          {
+            "word": 0,
+            "start": 4,
+            "len": 1,
+            "letters": "c",
+            "becomes": "The C is the outline of a wide-open eye (C = see)",
+            "emoji": "👁️",
+            "motion": "pop"
+          },
+          {
+            "word": 0,
+            "start": 6,
+            "len": 2,
+            "letters": "ón",
+            "becomes": "Flames lick up from these two letters: the pants",
+            "emoji": "🔥",
+            "motion": "shake"
+          }
+        ],
+        "caption": "A SUN. C? I'm ON it!"
+      },
+      "chant": {
+        "bpm": 104,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Pa",
+            "dur": 0.5
+          },
+          {
+            "syl": "ra",
+            "dur": 0.5
+          },
+          {
+            "syl": "guay",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "A",
+            "dur": 1,
+            "notes": [
+              72
+            ],
+            "hit": null,
+            "cue": "A"
+          },
+          {
+            "chunk": "sun",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "hiss",
+            "cue": "SUN"
+          },
+          {
+            "chunk": "c",
+            "dur": 0.5,
+            "notes": [
+              64
+            ],
+            "hit": "ding",
+            "cue": "C!"
+          },
+          {
+            "chunk": "i",
+            "dur": 0.5,
+            "notes": [
+              64
+            ],
+            "hit": null,
+            "cue": "I"
+          },
+          {
+            "chunk": "ón",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": "boom",
+            "cue": "ON!"
+          }
+        ],
+        "shout": "A! SUN! C! I! O-N! One S, one C!"
+      }
+    },
+    {
+      "id": "peru",
+      "country": "Peru",
+      "capital": "Lima",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Li",
+          "ma"
+        ]
+      ],
+      "traps": [
+        "Spelled exactly like the bean: L-I-M-A (not 'Leema')."
+      ],
+      "story": {
+        "countryCue": "PER-U (per you)",
+        "segments": [
+          {
+            "t": "Dinner in ",
+            "k": "plain"
+          },
+          {
+            "t": "PER-U",
+            "k": "country"
+          },
+          {
+            "t": ": one ",
+            "k": "plain"
+          },
+          {
+            "t": "LI",
+            "k": "trap"
+          },
+          {
+            "t": "MA",
+            "k": "chunk"
+          },
+          {
+            "t": " bean per you. That's it. One bean. Chew slowly.",
+            "k": "plain"
+          }
+        ],
+        "text": "Dinner in PER-U: one LIMA bean per you. That's it. One bean. Chew slowly.",
+        "say": "Dinner in Per-you: one lima bean per you. That's it. One bean. Chew slowly.",
+        "fact": "Lima beans are named after Lima, Peru."
+      },
+      "picture": {
+        "scene": "An enormous dinner plate with a knife and fork. LIMA is written across it. The dot of the i is one single green lima bean.",
+        "backdrop": [
+          "🍽️",
+          "🫘"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 1,
+            "len": 1,
+            "letters": "i",
+            "becomes": "The dot of the i is one green lima bean",
+            "emoji": "🫘",
+            "motion": "bounce"
+          }
+        ],
+        "caption": "One LIMA bean PER U."
+      },
+      "chant": {
+        "bpm": 90,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Pe",
+            "dur": 0.5
+          },
+          {
+            "syl": "ru",
+            "dur": 1.5
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Li",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": "ding",
+            "cue": "L-I"
+          },
+          {
+            "chunk": "ma",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "M-A"
+          }
+        ],
+        "shout": "L-I-M-A! One bean!"
+      }
+    },
+    {
+      "id": "puerto-rico",
+      "country": "Puerto Rico",
+      "capital": "San Juan",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "San"
+        ],
+        [
+          "Ju",
+          "an"
+        ]
+      ],
+      "traps": [
+        "JU-AN: U before A (not 'Jaun'). JUggle AN anchor.",
+        "J, not W or H.",
+        "pUerto → jUan: both have a U."
+      ],
+      "story": {
+        "countryCue": "Puerto Rico = rich port",
+        "segments": [
+          {
+            "t": "PUERTO RICO",
+            "k": "country"
+          },
+          {
+            "t": " = rich port. At the port, ",
+            "k": "plain"
+          },
+          {
+            "t": "SAN",
+            "k": "chunk"
+          },
+          {
+            "t": " shows off: he'll ",
+            "k": "plain"
+          },
+          {
+            "t": "JU",
+            "k": "trap"
+          },
+          {
+            "t": "ggle ",
+            "k": "plain"
+          },
+          {
+            "t": "AN",
+            "k": "chunk"
+          },
+          {
+            "t": " anchor. Bye-bye, toes.",
+            "k": "plain"
+          }
+        ],
+        "text": "PUERTO RICO = rich port. At the port, SAN shows off: he'll JUggle AN anchor. Bye-bye, toes.",
+        "say": "Puerto Rico means rich port. At the port, San shows off: he'll juggle an anchor. Bye-bye, toes.",
+        "fact": "Puerto Rico means 'rich port' in Spanish."
+      },
+      "picture": {
+        "scene": "A harbor. The U of JUAN is a deep U-shaped dock with a little boat bobbing inside it. Above A-N, two anchors spin through the air, juggled by a sailor with a halo.",
+        "backdrop": [
+          "⛵",
+          "🤹"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 1,
+            "letters": "S",
+            "becomes": "A small gold halo floats over the S (San = saint)",
+            "emoji": "😇",
+            "motion": "float"
+          },
+          {
+            "word": 1,
+            "start": 1,
+            "len": 1,
+            "letters": "u",
+            "becomes": "The U is a U-shaped dock with a small boat floating inside it",
+            "emoji": "⛵",
+            "motion": "bounce"
+          },
+          {
+            "word": 1,
+            "start": 2,
+            "len": 2,
+            "letters": "an",
+            "becomes": "Two anchors spin in the air above these letters",
+            "emoji": "⚓",
+            "motion": "spin"
+          }
+        ],
+        "caption": "pUerto → jUan. JUggle AN anchor."
+      },
+      "chant": {
+        "bpm": 108,
+        "groove": "skip",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Puer",
+            "dur": 0.5
+          },
+          {
+            "syl": "to",
+            "dur": 0.5
+          },
+          {
+            "syl": "Ri",
+            "dur": 1
+          },
+          {
+            "syl": "co",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "San",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": null,
+            "cue": "SAN"
+          },
+          {
+            "chunk": "Ju",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "boing",
+            "cue": "J-U!"
+          },
+          {
+            "chunk": "an",
+            "dur": 1,
+            "notes": [
+              64
+            ],
+            "hit": "clang",
+            "cue": "A-N!"
+          }
+        ],
+        "shout": "J-U! A-N! U like Puerto!"
+      }
+    },
+    {
+      "id": "spain",
+      "country": "Spain",
+      "capital": "Madrid",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Mad",
+          "rid"
+        ]
+      ],
+      "traps": [
+        "Ends in RID: R-I-D (not 'Madred', not 'Madrit').",
+        "MAD + RID: two English words, each ending in D."
+      ],
+      "story": {
+        "countryCue": "S-PAIN",
+        "segments": [
+          {
+            "t": "S-",
+            "k": "plain"
+          },
+          {
+            "t": "PAIN",
+            "k": "country"
+          },
+          {
+            "t": "! You sat on a cactus. Now you're ",
+            "k": "plain"
+          },
+          {
+            "t": "MAD",
+            "k": "chunk"
+          },
+          {
+            "t": ". Get ",
+            "k": "plain"
+          },
+          {
+            "t": "RID",
+            "k": "trap"
+          },
+          {
+            "t": " of the needles, one at a time.",
+            "k": "plain"
+          }
+        ],
+        "text": "S-PAIN! You sat on a cactus. Now you're MAD. Get RID of the needles, one at a time.",
+        "say": "S-pain! You sat on a cactus. Now you're mad. Get rid of the needles, one at a time."
+      },
+      "picture": {
+        "scene": "M-A-D is red, with angry eyebrows on the M and steam puffing out. Over R-I-D, tweezers pluck cactus needles off the letters and flick them into a bin.",
+        "backdrop": [
+          "🌵",
+          "🗑️"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 3,
+            "letters": "Mad",
+            "becomes": "Red letters, angry eyebrows on the M, steam puffing out",
+            "emoji": "😡",
+            "motion": "shake"
+          },
+          {
+            "word": 0,
+            "start": 3,
+            "len": 3,
+            "letters": "rid",
+            "becomes": "Cactus needles get plucked off these letters one by one",
+            "emoji": "🌵",
+            "motion": "pop"
+          }
+        ],
+        "caption": "S-PAIN makes you MAD. Get RID of it."
+      },
+      "chant": {
+        "bpm": 100,
+        "groove": "stomp",
+        "lang": "es-ES",
+        "call": [
+          {
+            "syl": "Spain",
+            "dur": 2
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Mad",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": "thud",
+            "cue": "MAD!"
+          },
+          {
+            "chunk": "rid",
+            "dur": 1,
+            "notes": [
+              67
+            ],
+            "hit": "pop",
+            "cue": "RID!"
+          }
+        ],
+        "shout": "M-A-D! R-I-D!"
+      }
+    },
+    {
+      "id": "uruguay",
+      "country": "Uruguay",
+      "capital": "Montevideo",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Monte",
+          "video"
+        ]
+      ],
+      "traps": [
+        "MONTE ends in E (not 'Monta' or 'Monti').",
+        "Then the plain English word VIDEO.",
+        "One word, no space."
+      ],
+      "story": {
+        "countryCue": "U-R-U-GUAY (you are a guy)",
+        "segments": [
+          {
+            "t": "U-R-U-GUAY",
+            "k": "country"
+          },
+          {
+            "t": " = \"you are a guy\" with a channel. He climbs a ",
+            "k": "plain"
+          },
+          {
+            "t": "MONTE",
+            "k": "trap"
+          },
+          {
+            "t": " (mountain) to film one ",
+            "k": "plain"
+          },
+          {
+            "t": "VIDEO",
+            "k": "chunk"
+          },
+          {
+            "t": ": ten hours of burping.",
+            "k": "plain"
+          }
+        ],
+        "text": "U-R-U-GUAY = \"you are a guy\" with a channel. He climbs a MONTE (mountain) to film one VIDEO: ten hours of burping.",
+        "say": "U, R, U, guy: you are a guy with a channel. He climbs a monte, a mountain, to film one video: ten hours of burping.",
+        "fact": "Monte is a Spanish word for a hill or mountain."
+      },
+      "picture": {
+        "scene": "The M is a snowy twin-peaked mountain. A guy on the peak holds a selfie stick. The E of MONTE carries a summit flag. The final O is a round play button. A 'LIVE' badge blinks.",
+        "backdrop": [
+          "🤳",
+          "🔴"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 1,
+            "letters": "M",
+            "becomes": "The M is a twin-peaked mountain with snow caps",
+            "emoji": "🏔️",
+            "motion": "pulse"
+          },
+          {
+            "word": 0,
+            "start": 4,
+            "len": 1,
+            "letters": "e",
+            "becomes": "A little summit flag flies from this E (E, not A or I)",
+            "emoji": "🚩",
+            "motion": "wobble"
+          },
+          {
+            "word": 0,
+            "start": 9,
+            "len": 1,
+            "letters": "o",
+            "becomes": "The last O is a round play button",
+            "emoji": "▶️",
+            "motion": "pop"
+          }
+        ],
+        "caption": "MONTE (mountain) + VIDEO."
+      },
+      "chant": {
+        "bpm": 112,
+        "groove": "skip",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "U",
+            "dur": 0.5
+          },
+          {
+            "syl": "ru",
+            "dur": 0.5
+          },
+          {
+            "syl": "guay",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Monte",
+            "dur": 2,
+            "notes": [
+              60,
+              64
+            ],
+            "hit": null,
+            "cue": "MON-TE"
+          },
+          {
+            "chunk": "video",
+            "dur": 2,
+            "notes": [
+              72,
+              69,
+              67
+            ],
+            "hit": "ding",
+            "cue": "VI-DE-O"
+          }
+        ],
+        "shout": "MONTE, with an E! VIDEO!"
+      }
+    },
+    {
+      "id": "venezuela",
+      "country": "Venezuela",
+      "capital": "Caracas",
+      "alsoAccepted": [],
+      "chunks": [
+        [
+          "Ca",
+          "ra",
+          "ca",
+          "s"
+        ]
+      ],
+      "traps": [
+        "CA comes twice: CA-ra-CA-s.",
+        "C's, not K's.",
+        "One R. Ends in a single S: the hiss."
+      ],
+      "story": {
+        "countryCue": "VAN-ezuela",
+        "segments": [
+          {
+            "t": "A rusty van in ",
+            "k": "plain"
+          },
+          {
+            "t": "VAN",
+            "k": "country"
+          },
+          {
+            "t": "-ezuela tries to start: \"",
+            "k": "plain"
+          },
+          {
+            "t": "CA",
+            "k": "trap"
+          },
+          {
+            "t": "... ",
+            "k": "plain"
+          },
+          {
+            "t": "RA",
+            "k": "chunk"
+          },
+          {
+            "t": "... ",
+            "k": "plain"
+          },
+          {
+            "t": "CA",
+            "k": "trap"
+          },
+          {
+            "t": "...\" Then the tire goes \"",
+            "k": "plain"
+          },
+          {
+            "t": "S",
+            "k": "chunk"
+          },
+          {
+            "t": "sss.\" Everybody out and push.",
+            "k": "plain"
+          }
+        ],
+        "text": "A rusty van in VAN-ezuela tries to start: \"CA... RA... CA...\" Then the tire goes \"Ssss.\" Everybody out and push.",
+        "say": "A rusty van in Van-ezuela tries to start: ca... ra... ca... Then the tire goes sss. Everybody out and push."
+      },
+      "picture": {
+        "scene": "A rusty van coughs out exhaust puffs. Each puff holds a chunk: CA, RA, CA. The two CA puffs are identical. The final S is a wiggly jet of air hissing from a flat tire.",
+        "backdrop": [
+          "🚐",
+          "🔧"
+        ],
+        "letterArt": [
+          {
+            "word": 0,
+            "start": 0,
+            "len": 2,
+            "letters": "Ca",
+            "becomes": "Inside an exhaust puff",
+            "emoji": "💨",
+            "motion": "pop"
+          },
+          {
+            "word": 0,
+            "start": 4,
+            "len": 2,
+            "letters": "ca",
+            "becomes": "Inside an identical exhaust puff, same color as the first CA",
+            "emoji": "💨",
+            "motion": "pop"
+          },
+          {
+            "word": 0,
+            "start": 6,
+            "len": 1,
+            "letters": "s",
+            "becomes": "A wiggly jet of air hissing out of a flat tire",
+            "emoji": "🛞",
+            "motion": "shake"
+          }
+        ],
+        "caption": "CA... RA... CA... Ssss."
+      },
+      "chant": {
+        "bpm": 96,
+        "groove": "stomp",
+        "lang": "es-MX",
+        "call": [
+          {
+            "syl": "Ve",
+            "dur": 0.5
+          },
+          {
+            "syl": "ne",
+            "dur": 0.5
+          },
+          {
+            "syl": "zue",
+            "dur": 1
+          },
+          {
+            "syl": "la",
+            "dur": 1
+          }
+        ],
+        "beats": [
+          {
+            "chunk": "Ca",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": "crank",
+            "cue": "CA"
+          },
+          {
+            "chunk": "ra",
+            "dur": 1,
+            "notes": [
+              62
+            ],
+            "hit": null,
+            "cue": "RA"
+          },
+          {
+            "chunk": "ca",
+            "dur": 1,
+            "notes": [
+              60
+            ],
+            "hit": "crank",
+            "cue": "CA"
+          },
+          {
+            "chunk": "s",
+            "dur": 1,
+            "notes": [
+              48
+            ],
+            "hit": "hiss",
+            "cue": "Ssss"
+          }
+        ],
+        "shout": "CA! RA! CA! S! Two CAs!"
+      }
+    }
+  ]
+}

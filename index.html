@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07041f">
+<meta name="description" content="Learn to spell the capitals of all 21 Spanish-speaking countries. Rockets, memory tricks, and a practice test.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capital Rush">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Capital Rush</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff3d9a'/%3E%3Cpath d='M32 10c8 8 10 20 6 32H26c-4-12-2-24 6-32z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="bg"></canvas>
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+
+  <header id="hud">
+    <div class="brand" id="brand">CAPITAL<b>RUSH</b></div>
+    <div class="rank" title="Your rank. Earn XP by delivering capitals.">
+      <div class="rank-badge" id="rank-badge">1</div>
+      <div class="rank-info"><div class="rank-name" id="rank-name">Cadet</div>
+        <div class="xpbar"><i id="xp-fill"></i></div></div>
+      <div class="xp-text" id="xp-text">0 XP</div>
+    </div>
+    <div class="ready" title="How ready you are for Wednesday"><span>Wednesday ready</span><b id="ready-pct">0%</b></div>
+    <div class="toggles">
+      <button class="chip" id="btn-music" type="button" tabindex="-1" aria-pressed="true"><span class="ico">♪</span> Music</button>
+      <button class="chip" id="btn-sound" type="button" tabindex="-1" aria-pressed="true"><span class="ico">♬</span> Sound</button>
+      <button class="chip" id="btn-menu" type="button" tabindex="-1"><kbd>Esc</kbd> Menu</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <!-- MENU -->
+    <section class="screen" id="s-menu">
+      <div class="menu-left">
+        <h1 class="logo"><span>CAPITAL</span><span class="l2">RUSH</span></h1>
+        <p class="tag">Launch rockets. Spell every capital. Own Wednesday.</p>
+        <nav id="menu-list" aria-label="Game modes">
+          <button class="mode m-learn" data-mode="learn" type="button"><kbd>1</kbd><span class="mt">Learn<small id="learn-sub">Meet all 21 with silly memory tricks</small></span></button>
+          <button class="mode m-practice" data-mode="practice" type="button"><kbd>2</kbd><span class="mt">Mission<small id="practice-sub">12 deliveries. Misses keep coming back.</small></span></button>
+          <button class="mode m-blitz" data-mode="blitz" type="button"><kbd>3</kbd><span class="mt">Blitz<small>60 seconds. Spell fast, earn time.</small></span></button>
+          <button class="mode m-test" data-mode="test" type="button"><kbd>4</kbd><span class="mt">Wednesday Test<small id="test-sub">All 21. No hints. One try each.</small></span></button>
+          <button class="mode m-pass" data-mode="passport" type="button"><kbd>5</kbd><span class="mt">Passport &amp; Hangar<small>Your pins, stars, rockets and badges</small></span></button>
+        </nav>
+        <div class="menu-foot"><span class="kb-only">Press a number, or use <kbd>↑</kbd><kbd>↓</kbd> and <kbd>Enter</kbd> &nbsp; </span><span class="cram-link" data-key="c"><kbd>C</kbd> cram sheet</span></div>
+      </div>
+      <div class="menu-right">
+        <div class="mapcard big"><canvas id="map-menu"></canvas><div class="map-badge" id="menu-badge">21 capitals to deliver</div></div>
+        <div class="plan" id="plan"></div>
+      </div>
+    </section>
+
+    <!-- PLAY (learn / mission / blitz / test) -->
+    <section class="screen" id="s-play">
+      <div class="play-grid">
+        <div class="mapcard"><canvas id="map-play"></canvas>
+          <div class="map-badge" id="map-city"></div>
+          <div class="countdown" id="countdown"></div>
+        </div>
+        <div class="qcard" id="qcard">
+          <div class="q-top">
+            <span class="pill" id="q-mode">MISSION</span>
+            <div class="dots" id="q-dots"></div>
+            <span class="q-count" id="q-count"></span>
+          </div>
+          <div class="meters" id="meters">
+            <div class="score"><span>SCORE</span><b id="score">0</b></div>
+            <div class="fuelwrap"><div class="fuel"><i id="fuel"></i></div><div class="fuel-lbl"><span id="fuel-pts">+1000</span><span id="timer">0.0s</span></div></div>
+            <div class="combo" id="combo"><span id="combo-x">x1</span><small id="streak">0 streak</small></div>
+          </div>
+          <div class="country">
+            <span class="flag" id="flag">🌎</span>
+            <div class="names"><div class="es" id="country-es">&nbsp;</div><div class="en" id="country-en"></div></div>
+          </div>
+          <div class="prompt" id="q-prompt">Type the capital</div>
+          <div class="reveal" id="reveal" hidden></div>
+          <div class="lesson" id="lesson" hidden></div>
+          <div class="inputwrap" id="inputwrap">
+            <input id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the capital" enterkeyhint="send" maxlength="40">
+          </div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="keyhints" id="keyhints"><kbd>Enter</kbd> send <kbd>Tab</kbd> hint <kbd>Esc</kbd> pause</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CRAM SHEET -->
+    <section class="screen" id="s-cram">
+      <div class="cram" id="cram"></div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="screen" id="s-results">
+      <div class="results" id="results"></div>
+    </section>
+
+    <!-- PASSPORT -->
+    <section class="screen" id="s-passport">
+      <div class="pass-grid">
+        <div class="pass-left">
+          <h2 class="h2">Passport</h2>
+          <div class="mapcard big"><canvas id="map-pass"></canvas></div>
+          <h2 class="h2 small">Hangar <small>press 1-7 to pick a rocket</small></h2>
+          <div class="hangar" id="hangar"></div>
+        </div>
+        <div class="pass-right">
+          <div class="stars-grid" id="cards"></div>
+          <div class="badges" id="badges"></div>
+          <div class="pass-foot"><span class="kb-only"><kbd>Esc</kbd> back &nbsp; </span><button class="chip danger" id="btn-reset" type="button" tabindex="-1"><kbd>X</kbd> Reset progress</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="flash"></div>
+  <div id="pause" class="overlay" hidden>
+    <div class="dialog">
+      <h2>Paused</h2>
+      <p data-key="Enter"><kbd>Enter</kbd> keep playing</p>
+      <p><span data-key="m"><kbd>M</kbd> music <span id="p-music">on</span></span> &nbsp; <span data-key="s"><kbd>S</kbd> sound <span id="p-sound">on</span></span></p>
+      <p data-key="q"><kbd>Q</kbd> quit to menu</p>
+    </div>
+  </div>
+  <div id="confirm" class="overlay" hidden>
+    <div class="dialog">
+      <h2>Reset everything?</h2>
+      <p>This erases stars, XP, badges and rockets.</p>
+      <p><span data-key="y"><kbd>Y</kbd> yes, reset</span> &nbsp; <span data-key="n"><kbd>N</kbd> no, keep it</span></p>
+    </div>
+  </div>
+  <div id="banner" class="banner"></div>
+  <canvas id="fx"></canvas>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
