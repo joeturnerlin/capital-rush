@@ -3,6 +3,7 @@
 import { M, SHARED } from './mnem.js';
 import { shownCapital } from './data/capitals.js';
 import { normalize } from './matcher.js';
+import { voiceKey } from './voice.js';
 
 const COLORS = ['#ff6fb0', '#2de2e6', '#ffd23f', '#7cff6b', '#b99bff'];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -20,8 +21,30 @@ export function createLessons(env) {
   const head = (name, n, total) => { root().innerHTML = `<div class="ls-head"><span class="ls-chan">${esc(name)}</span><span class="ls-step">channel ${n} of ${total}</span><span class="ls-skip"><span class="kb-only"><kbd>Space</kbd> skip ahead</span><span class="touch-only">tap to skip ahead</span></span></div><div class="ls-body" id="ls-body"></div>`; return $('#ls-body'); };
   const awaiting = (v) => { if (v) root().dataset.await = v; else delete root().dataset.await; };
   const shake = (el) => { el.classList.remove('shk'); void el.offsetWidth; el.classList.add('shk'); };
-  const speak = (text, lang = 'en-US', rate = 1.05) => new Promise((res) => {
-    if (!audio.s.sound || !('speechSynthesis' in window)) { res(); return; }
+  // Recorded ElevenLabs lines (audio/voice/, see scripts/make-voice.mjs) play through the game's audio
+  // context; any line without a recording falls back to the browser's speech voice.
+  let voiceIndex = null, voiceSrc = null; const voiceBufs = new Map();
+  const loadVoiceIndex = () => voiceIndex || (voiceIndex = fetch('audio/voice/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  async function playRecorded(text, lang) {
+    const file = (await loadVoiceIndex())[voiceKey(text, lang)];
+    if (!file || !audio.ensure()) return false;
+    try {
+      let buf = voiceBufs.get(file);
+      if (!buf) { buf = await audio.ctx.decodeAudioData(await (await fetch('audio/voice/' + file)).arrayBuffer()); voiceBufs.set(file, buf); }
+      if (!audio.s.sound) return true;
+      quiet();
+      return await new Promise((res) => {
+        const src = audio.ctx.createBufferSource(); src.buffer = buf; src.connect(audio.master);
+        src.onended = () => { if (voiceSrc === src) voiceSrc = null; res(true); };
+        voiceSrc = src; src.start();
+        setTimeout(() => res(true), env.fast ? 300 : buf.duration * 1000 + 400);
+      });
+    } catch (e) { return false; }
+  }
+  const speak = (text, lang = 'en-US', rate = 1.05) => new Promise(async (res) => {
+    if (!audio.s.sound) { res(); return; }
+    if (await playRecorded(text, lang)) { res(); return; }
+    if (!('speechSynthesis' in window)) { res(); return; }
     try {
       const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
       const v = speechSynthesis.getVoices().find((x) => x.lang === lang) || speechSynthesis.getVoices().find((x) => x.lang.startsWith(lang.slice(0, 2)));
@@ -30,7 +53,7 @@ export function createLessons(env) {
       setTimeout(res, env.fast ? 300 : 6000);
     } catch (e) { res(); }
   });
-  const quiet = () => { try { speechSynthesis.cancel(); } catch (e) { /* no voice */ } };
+  function quiet() { try { if (voiceSrc) { voiceSrc.onended = null; voiceSrc.stop(); voiceSrc = null; } } catch (e) { /* already stopped */ } try { speechSynthesis.cancel(); } catch (e) { /* no voice */ } }
   /** Per-letter expectations for gated typing. */
   const gate = (fn) => env.setKeyGate(fn);
 
