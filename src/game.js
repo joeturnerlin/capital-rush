@@ -87,7 +87,8 @@ export function createGame({ audio, fx, maps, fast = false }) {
   function abortAll() {
     sid++;
     cancelLessonGate?.();
-    lessons.hide();
+    lessons.hide('quit');
+    audio.clearEffects();
     resolveWaiter({ abort: true });
     delays.splice(0).forEach((d) => d.res());
     setPause(false, { focus: false });
@@ -171,13 +172,14 @@ export function createGame({ audio, fx, maps, fast = false }) {
   }
 
   function setupQuestion(c, cfg) {
+    lessons.hide(); audio.stopMotif();
     delete qcard.dataset.canHint;
     const f = $('#flag'); f.textContent = c.flag; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = '';
     $('#country-es').textContent = c.es; $('#country-en').textContent = c.es.toLowerCase() === c.en.toLowerCase() ? '' : c.en;
     qcard.dataset.id = c.id; qcard.classList.remove('good', 'bad', 'fixing');
     maps.play.setFocus(c); $('#map-city').textContent = ''; $('#map-city').className = 'map-badge';
     $('#q-prompt').textContent = cfg.prompt || 'What is the capital?';
-    lessons.hide(); hideReveal();
+    hideReveal();
     setFeedback(cfg.feedback || '');
     input.value = ''; input.className = ''; input.placeholder = cfg.placeholder || 'type the capital...';
     q = { t: 0, timing: !!cfg.timing, hint: false, combo: cfg.combo || 1 }; qcard.scrollTop = 0; $('#q-scroll').scrollTop = 0;
@@ -250,7 +252,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
       gateValue = input.value;
       e.preventDefault(); e.stopPropagation(); return;
     }
-    if (lessonAnimOn && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); lessonSkip = true; resolveWaiter({ skip: true }); return; }
+    if (lessonAnimOn && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); lessonSkip = true; lessons.stopVoice('skip'); resolveWaiter({ skip: true }); return; }
     if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (paused) return; if (waiter) resolveWaiter({ text: input.value }); }
     else if (e.key === 'Tab' && !e.shiftKey && hintHandler) {
       e.preventDefault(); hintHandler();
@@ -277,6 +279,11 @@ export function createGame({ audio, fx, maps, fast = false }) {
     },
     checkpoint: () => { const my = sid; return () => guard(null, my); },
     paused: () => paused, playClock,
+    voiceScreen: () => ({
+      screen, country: qcard.dataset.id || null,
+      channel: $('#lesson:not([hidden]) .ls-chan')?.textContent || null,
+      stage: $('#lesson').dataset.await || null,
+    }),
     waitKey: async () => { const my = sid; const r = await nextSubmit(); guard(r, my); },
     typeWhole: async (c) => {
       const my = sid;
@@ -590,6 +597,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
     refreshHud();
   }
   function showResults(r) {
+    audio.stopMotif();
     show('results'); resultsShownAt = performance.now();
     const box = $('#results'); const badges = pendingBadges.splice(0);
     let h = '';
@@ -696,9 +704,10 @@ export function createGame({ audio, fx, maps, fast = false }) {
     items.forEach((b, k) => b.classList.toggle('sel', k === sel));
   }
   function startMode(mode) {
-    audio.ensure(); audio.unlock();
+    audio.ensure();
     if (mode === 'learn') runLearn(); else if (mode === 'practice') runMission('practice'); else if (mode === 'blitz') runMission('blitz');
     else if (mode === 'test') showCram(true); else if (mode === 'passport') showPassport();
+    audio.unlock();
   }
   function ambientRocket() {
     const c = COUNTRIES[(Math.random() * COUNTRIES.length) | 0];
@@ -708,7 +717,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
   // ---------- pause / global keys ----------
   function setPause(on, { focus = true } = {}) {
     if (paused === on) return;
-    if (on) pauseStarted = performance.now();
+    if (on) { lessons.stopVoice('pause'); pauseStarted = performance.now(); }
     else pausedMs += performance.now() - pauseStarted;
     paused = on;
     audio.setPaused(on);
@@ -725,7 +734,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
     (on ? $('#confirm [data-key="n"]') : $('#btn-reset')).focus({ preventScroll: true });
   }
   function toggleMusic() { audio.s.music = !audio.s.music; audio.ensure(); audio.applyToggles(); persistSettings(); refreshHud(); }
-  function toggleSound() { audio.s.sound = !audio.s.sound; audio.ensure(); audio.applyToggles(); persistSettings(); refreshHud(); audio.unlock(); }
+  function toggleSound() { audio.s.sound = !audio.s.sound; if (!audio.s.sound) lessons.stopVoice('sound-off'); audio.ensure(); audio.applyToggles(); persistSettings(); refreshHud(); audio.unlock(); }
   function persistSettings() { if (audio.s === S.settings) store.save(); }
 
   document.addEventListener('keydown', (e) => {
@@ -790,5 +799,5 @@ export function createGame({ audio, fx, maps, fast = false }) {
   });
   $('#brand').addEventListener('click', () => { if (screen !== 'play') showMenu(); });
 
-  return { tick, showMenu, refreshHud, pause: () => { if (screen === 'play' && !paused) setPause(true); }, get screen() { return screen; } };
+  return { tick, showMenu, refreshHud, voiceEvents: lessons.voiceEvents, pause: () => { if (screen === 'play' && !paused) setPause(true); }, get screen() { return screen; } };
 }

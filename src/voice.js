@@ -5,3 +5,101 @@ export function voiceKey(text, lang = 'en-US') {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
 }
+
+// One pending or playing line belongs to the currently visible lesson.
+export function createVoice(audio, screen) {
+  const events = [];
+  const clips = new Map();
+  let index, active;
+
+  async function loadClip(text, lang) {
+    index ||= fetch('audio/voice/index.json').then(async (response) => {
+      if (!response.ok) throw new Error(`Voice index HTTP ${response.status}`);
+      return response.json();
+    }).catch((error) => { index = null; throw error; });
+    const file = (await index)[voiceKey(text, lang)];
+    if (!file) throw new Error('Recording missing from voice index');
+    if (!clips.has(file)) {
+      clips.set(file, fetch('audio/voice/' + file).then(async (response) => {
+        if (!response.ok) throw new Error(`Recording ${file} HTTP ${response.status}`);
+        const buffer = await audio.ctx.decodeAudioData(await response.arrayBuffer());
+        return { buffer, gain: voiceGain(buffer), file };
+      }).catch((error) => { clips.delete(file); throw error; }));
+    }
+    return clips.get(file);
+  }
+
+  function finish(line, outcome, reason = null) {
+    if (active === line) active = null;
+    const { event, source } = line;
+    event.outcome = outcome;
+    event.reason = reason;
+    event.endedAt = performance.now();
+    event.endScreen = screen();
+    if (source) {
+      source.onended = null;
+      source.disconnect();
+      line.gain.disconnect();
+      if (outcome !== 'natural') source.stop();
+      audio.setVoicePlaying(false);
+    }
+    line.resolve();
+  }
+
+  function stop(reason) {
+    if (active) finish(active, 'stopped', reason);
+  }
+
+  function speak(text, lang = 'en-US') {
+    stop('superseded');
+    const event = {
+      text, lang, source: 'recording', requestedScreen: screen(), requestedAt: performance.now(),
+      file: null, startScreen: null, startedAt: null, endScreen: null, endedAt: null,
+      outcome: 'pending', reason: null,
+    };
+    events.push(event);
+    return new Promise((resolve) => {
+      const line = { event, resolve };
+      if (!audio.s.sound) { finish(line, 'muted'); return; }
+      if (!audio.ensure()) { finish(line, 'unavailable', 'AudioContext unavailable'); return; }
+      active = line;
+      loadClip(text, lang).then(({ buffer, gain, file }) => {
+        if (active !== line) return;
+        const source = audio.ctx.createBufferSource();
+        const level = audio.ctx.createGain();
+        source.buffer = buffer;
+        level.gain.value = gain;
+        source.connect(level);
+        level.connect(audio.voiceBus);
+        source.onended = () => finish(line, 'natural');
+        source.start();
+        line.source = source;
+        line.gain = level;
+        event.file = file;
+        event.startScreen = screen();
+        event.startedAt = performance.now();
+        event.outcome = 'playing';
+        audio.setVoicePlaying(true);
+      }).catch((error) => {
+        if (active !== line) return;
+        console.warn('Recorded voice unavailable:', lang, text, error);
+        finish(line, 'unavailable', error.message);
+      });
+    });
+  }
+
+  return { speak, stop, events };
+}
+
+// Match clip RMS where possible while leaving headroom for peaks and limiting boosts on short lines.
+function voiceGain(buffer) {
+  let energy = 0, peak = 0;
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    for (const sample of buffer.getChannelData(c)) {
+      energy += sample * sample;
+      peak = Math.max(peak, Math.abs(sample));
+    }
+  }
+  const rms = Math.sqrt(energy / (buffer.length * buffer.numberOfChannels));
+  return Math.min(1.6, 0.14 / rms, 0.85 / peak);
+}

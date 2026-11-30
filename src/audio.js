@@ -1,6 +1,9 @@
 // Original synthesized music + sound effects (WebAudio only, no samples, no borrowed melodies).
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
+const LOOKAHEAD = 0.12;
+const MOTIF_TAIL = 0.65; // Covers the longest special hit (hiss, 0.62s).
+
 // Chords per bar (root MIDI, triad intervals). 8-bar loop: C G Am F | C G Am G
 const BARS = [[48, 0], [43, 0], [45, 1], [41, 0], [48, 0], [43, 0], [45, 1], [43, 0]];
 const triad = (root, minor) => [root, root + (minor ? 3 : 4), root + 7];
@@ -40,11 +43,20 @@ export class Audio {
       this.comp = this.ctx.createDynamicsCompressor(); this.comp.connect(this.master);
       this.musicBus = this.ctx.createGain(); this.musicBus.connect(this.comp);
       this.sfxBus = this.ctx.createGain(); this.sfxBus.connect(this.comp);
+      this.voiceBus = this.ctx.createGain(); this.voiceBus.connect(this.comp);
+      this.musicBus.gain.value = this.s.music ? 0.34 : 0;
+      this.sfxBus.gain.value = this.s.sound ? 0.7 : 0;
       // shared noise buffer
       const len = this.ctx.sampleRate; const nb = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = nb.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this.noiseBuf = nb;
       this.applyToggles();
+      // A browser suspension during a spoken line may leave no new cue to call ensure().
+      this.ctx.addEventListener('statechange', () => {
+        if (!this.paused && (this.s.sound || this.s.music) && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      });
       if (this.paused) this.ctx.suspend().catch(() => {});
       return true;
     } catch (e) { this.ctx = null; return false; }
@@ -58,7 +70,7 @@ export class Audio {
   applyToggles() {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.musicBus.gain.setTargetAtTime(this.s.music ? 0.34 : 0, t, 0.05);
+    this.updateMusicLevel();
     this.sfxBus.gain.setTargetAtTime(this.s.sound ? 0.7 : 0, t, 0.02);
     if (this.s.music) this.startMusic(); else this.stopMusic();
   }
@@ -71,9 +83,16 @@ export class Audio {
   stopMusic() { this.running = false; clearInterval(this.timer); }
   pump() {
     const sc = SCENES[this.scene] || SCENES.menu;
-    while (this.next < this.ctx.currentTime + 0.12) {
+    const now = this.ctx.currentTime;
+    const interval = 60 / sc.bpm / 4;
+    if (this.next < now - LOOKAHEAD) {
+      const missed = Math.ceil((now - this.next) / interval);
+      this.step = (this.step + missed) % (16 * 8);
+      this.next += missed * interval;
+    }
+    while (this.next < now + LOOKAHEAD) {
       this.playStep(this.step, this.next, sc);
-      this.next += 60 / sc.bpm / 4; this.step = (this.step + 1) % (16 * 8);
+      this.next += interval; this.step = (this.step + 1) % (16 * 8);
     }
   }
   osc(type, freq, t, dur, vol, dest, { attack = 0.005, detune = 0, lp = 0 } = {}) {
@@ -129,12 +148,12 @@ export class Audio {
 
   // ---- sound effects ----
   tone(freq, dur = 0.12, type = 'triangle', vol = 0.3, delay = 0, slideTo = 0) {
-    if (!this.s.sound || !this.ensure()) return;
+    if (this.paused || !this.s.sound || !this.ensure()) return;
     const t = this.ctx.currentTime + delay;
     const o = this.osc(type, freq, t, dur, vol, this.sfxBus, { attack: 0.004 });
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
   }
-  noise(dur, vol, hp, delay = 0) { if (!this.s.sound || !this.ensure()) return; this.noiseHit(this.ctx.currentTime + delay, dur, vol, hp, this.sfxBus); }
+  noise(dur, vol, hp, delay = 0) { if (this.paused || !this.s.sound || !this.ensure()) return; this.noiseHit(this.ctx.currentTime + delay, dur, vol, hp, this.sfxBus); }
   key(n) { const sc = [0, 2, 4, 7, 9, 12, 14, 16]; this.tone(mtof(72 + sc[n % sc.length]), 0.07, 'square', 0.12); }
   back() { this.tone(300, 0.06, 'triangle', 0.15, 0, 200); }
   correct(combo = 1) {
@@ -159,25 +178,34 @@ export class Audio {
   // ---------- Beat Chant engine (CHANNELS.md): grooves, hits, notes, all WebAudio ----------
   /** Seconds on the audio clock (or a performance clock when sound is off). */
   clock() { return this.ctx && this.s.sound ? this.ctx.currentTime : performance.now() / 1000; }
-  chantOn() { return this.s.sound && this.ensure(); }
-  duckMusic(on) { if (this.ctx) this.musicBus.gain.setTargetAtTime(this.s.music ? (on ? 0.06 : 0.34) : 0, this.ctx.currentTime, 0.1); }
-  /** Start the drum loop; returns t0 (clock seconds) of beat 0. Steps are eighth notes. */
+  chantOn() { return !this.paused && this.s.sound && this.ensure(); }
+  setVoicePlaying(playing) { this.voicePlaying = playing; this.updateMusicLevel(); }
+  updateMusicLevel() {
+    const ducked = this.voicePlaying || this.drum?.bus;
+    if (this.ctx) this.musicBus.gain.setTargetAtTime(this.s.music ? (ducked ? 0.06 : 0.34) : 0, this.ctx.currentTime, 0.08);
+  }
+  /** Start the drum loop and return beat zero on the audio clock, or null for silent visuals. */
   startDrums(bpm, groove, vol = 1, lead = 0) {
     this.stopDrums();
-    this.drum = { B: 60 / bpm, groove, vol, step: 0, t0: this.clock() + 0.12 + lead * (60 / bpm), run: true };
-    this.drum.next = this.drum.t0;
-    if (this.chantOn()) {
-      this.drum.bus = this.ctx.createGain();
-      this.drum.bus.connect(this.sfxBus);
-      this.duckMusic(true);
-      this.drumTimer = setInterval(() => this.pumpDrums(), 25);
-    }
-    return this.drum.t0;
+    if (!this.chantOn()) return null;
+    const B = 60 / bpm, t0 = this.ctx.currentTime + LOOKAHEAD + lead * B;
+    const bus = this.ctx.createGain();
+    bus.connect(this.sfxBus);
+    this.drum = { B, groove, vol, step: 0, next: t0, bus };
+    this.updateMusicLevel();
+    this.drumTimer = setInterval(() => this.pumpDrums(), 25);
+    return t0;
   }
   pumpDrums() {
-    const d = this.drum; if (!d || !d.run) return;
+    const d = this.drum; if (!d) return;
     const G = { stomp: { k: [0, 4], s: [2, 6], h: [0, 1, 2, 3, 4, 5, 6, 7] }, skip: { k: [0, 3, 4], s: [2, 6], h: [0, 1, 2, 3, 4, 5, 6, 7], swing: 1 }, gallop: { k: [0, 3, 4, 7], s: [2, 6], h: [0, 2, 4, 6] } }[d.groove] || { k: [0, 4], s: [2, 6], h: [0, 2, 4, 6] };
-    while (d.next < this.ctx.currentTime + 0.12) {
+    const now = this.ctx.currentTime;
+    if (d.next < now - LOOKAHEAD) {
+      const missed = Math.ceil((now - d.next) / (d.B / 2));
+      d.step += missed;
+      d.next += missed * d.B / 2;
+    }
+    while (d.next < now + LOOKAHEAD) {
       const s = d.step % 8; let t = d.next; if (G.swing && s % 2 === 1) t += 0.06;
       const out = d.bus;
       if (G.k.includes(s)) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.12); g.gain.setValueAtTime(0.7 * d.vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.2); }
@@ -190,7 +218,7 @@ export class Audio {
     this.drum?.bus?.disconnect();
     clearInterval(this.drumTimer);
     this.drum = null;
-    this.duckMusic(false);
+    this.updateMusicLevel();
   }
   chantBus() { return this.drum?.bus || this.sfxBus; }
   bandNoise(t, dur, vol, freq) {
@@ -200,13 +228,14 @@ export class Audio {
     s.connect(f); f.connect(g); g.connect(this.chantBus()); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.02);
   }
   /** One note (MIDI) at clock time `t`; triangle, quick decay. */
-  chantNote(midi, t, vol = 0.32, dur = 0.18) { if (!this.chantOn()) return; this.osc('triangle', mtof(midi), t, dur, vol, this.chantBus(), { attack: 0.004 }); }
+  chantNote(midi, t, vol = 0.32, dur = 0.18, bus) { if (!this.chantOn()) return; this.osc('triangle', mtof(midi), t, dur, vol, bus || this.chantBus(), { attack: 0.004 }); }
   clap(t) { if (!this.chantOn()) return; const bus = this.chantBus(); this.noiseHit(t, 0.08, 0.35, 1500, bus); this.osc('sine', 110, t, 0.12, 0.35, bus); }
   click(t) { if (!this.chantOn()) return; this.osc('square', 800, t, 0.03, 0.16, this.chantBus(), { attack: 0.002 }); }
   /** Special-sound palette from CHANNELS.md. */
-  hit(name, t) {
+  hit(name, t, bus) {
     if (!name || !this.chantOn()) return;
-    const c = this.ctx, bus = this.chantBus();
+    bus ||= this.chantBus();
+    const c = this.ctx;
     const sweep = (type, f0, f1, dur, vol, f2) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f2) { o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.5); o.frequency.exponentialRampToValueAtTime(f2, t + dur); } else o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.02); return o; };
     const lfo = (o, rate, depth, param = 'frequency') => { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = rate; lg.gain.value = depth; l.connect(lg); lg.connect(o[param]); l.start(t); l.stop(t + 1); };
     const filt = (type, f0, f1, dur, vol) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noiseBuf; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(bus); s.start(t, 0); s.stop(t + dur + 0.02); };
@@ -230,13 +259,34 @@ export class Audio {
       default: break;
     }
   }
-  /** Reward motif after a correct answer: the chunk notes with their hits. */
-  playMotif(entry, bpm = 0) {
-    if (!this.chantOn()) return;
-    const B = 60 / (bpm || entry.chant.bpm); let t = this.ctx.currentTime + 0.05;
+  // Typed notes carry into the reward even when the backing drums stop on the last letter.
+  playChantLetter(note, hit) {
+    const t = this.clock() + 0.01;
+    this.chantNote(note, t, 0.35, 0.2, this.sfxBus);
+    this.hit(hit, t, this.sfxBus);
+  }
+  stopMotif() { this.motifBus?.disconnect(); this.motifBus = null; }
+  /** Schedule the reward motif and return its beat-zero time and audio tail. */
+  playMotif(entry, bpm = entry.chant.bpm) {
+    this.stopMotif();
+    if (!this.chantOn()) return null;
+    const bus = this.motifBus = this.ctx.createGain();
+    bus.connect(this.sfxBus);
+    const B = 60 / bpm, start = this.ctx.currentTime + 0.05;
+    let t = start;
     for (const b of entry.chant.beats) {
-      b.notes.forEach((n, i) => this.chantNote(n, t + (i * b.dur * B) / b.notes.length, 0.28, 0.16));
-      if (b.hit) this.hit(b.hit, t); t += b.dur * B;
+      b.notes.forEach((n, i) => this.chantNote(n, t + (i * b.dur * B) / b.notes.length, 0.28, 0.16, bus));
+      if (b.hit) this.hit(b.hit, t, bus);
+      t += b.dur * B;
     }
+    return { start, end: t + MOTIF_TAIL };
+  }
+  clearEffects() {
+    if (!this.ctx) return;
+    this.stopMotif();
+    this.sfxBus.disconnect();
+    this.sfxBus = this.ctx.createGain();
+    this.sfxBus.gain.value = this.s.sound ? 0.7 : 0;
+    this.sfxBus.connect(this.comp);
   }
 }

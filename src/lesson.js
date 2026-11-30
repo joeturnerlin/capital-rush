@@ -3,7 +3,7 @@
 import { M, SHARED } from './mnem.js';
 import { shownCapital } from './data/capitals.js';
 import { normalize } from './matcher.js';
-import { voiceKey } from './voice.js';
+import { createVoice } from './voice.js';
 
 const COLORS = ['#ff6fb0', '#2de2e6', '#ffd23f', '#7cff6b', '#b99bff'];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,44 +21,20 @@ export function createLessons(env) {
   const head = (name, n, total) => { root().innerHTML = `<div class="ls-head"><span class="ls-chan">${esc(name)}</span><span class="ls-step">channel ${n} of ${total}</span><button type="button" class="ls-skip" data-key=" "><kbd>Space</kbd> skip ahead</button></div><div class="ls-body" id="ls-body"></div>`; return $('#ls-body'); };
   const awaiting = (v) => { if (v) root().dataset.await = v; else delete root().dataset.await; };
   const shake = (el) => { el.classList.remove('shk'); void el.offsetWidth; el.classList.add('shk'); };
-  // Recorded ElevenLabs lines (audio/voice/, see scripts/make-voice.mjs) play through the game's audio
-  // context; any line without a recording falls back to the browser's speech voice.
-  let voiceIndex = null, voiceSrc = null; const voiceBufs = new Map();
-  const loadVoiceIndex = () => voiceIndex || (voiceIndex = fetch('audio/voice/index.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
-  async function playRecorded(text, lang) {
-    const file = (await loadVoiceIndex())[voiceKey(text, lang)];
-    if (!file || !audio.ensure()) return false;
-    try {
-      let buf = voiceBufs.get(file);
-      if (!buf) { buf = await audio.ctx.decodeAudioData(await (await fetch('audio/voice/' + file)).arrayBuffer()); voiceBufs.set(file, buf); }
-      if (!audio.s.sound) return true;
-      quiet();
-      return await new Promise((res) => {
-        const src = audio.ctx.createBufferSource(); src.buffer = buf; src.connect(audio.master);
-        src.onended = () => { if (voiceSrc === src) voiceSrc = null; res(true); };
-        voiceSrc = src; src.start();
-        setTimeout(() => res(true), env.fast ? 300 : buf.duration * 1000 + 400);
-      });
-    } catch (e) { return false; }
-  }
-  const speak = (text, lang = 'en-US', rate = 1.05) => new Promise(async (res) => {
-    if (!audio.s.sound) { res(); return; }
-    if (await playRecorded(text, lang)) { res(); return; }
-    if (!('speechSynthesis' in window)) { res(); return; }
-    try {
-      const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = rate;
-      const v = speechSynthesis.getVoices().find((x) => x.lang === lang) || speechSynthesis.getVoices().find((x) => x.lang.startsWith(lang.slice(0, 2)));
-      if (v) u.voice = v;
-      u.onend = () => res(); u.onerror = () => res(); speechSynthesis.cancel(); speechSynthesis.speak(u);
-      setTimeout(res, env.fast ? 300 : 6000);
-    } catch (e) { res(); }
-  });
-  function quiet() { try { if (voiceSrc) { voiceSrc.onended = null; voiceSrc.stop(); voiceSrc = null; } } catch (e) { /* already stopped */ } try { speechSynthesis.cancel(); } catch (e) { /* no voice */ } }
+  const voice = createVoice(audio, env.voiceScreen);
+  const { speak, stop: stopVoice } = voice;
+  // A pause cancels speech immediately and holds the lesson at its current screen.
+  const afterVoice = async (guard) => {
+    guard();
+    if (env.paused()) await env.wait(1, { skippable: false });
+    guard();
+  };
   /** Per-letter expectations for gated typing. */
   const gate = (fn) => env.setKeyGate(fn);
 
   // ================= CHANNEL 1: TALL TALE =================
   async function tallTale(c, m, n, total) {
+    const guard = env.checkpoint();
     const body = head('TALL TALE', n, total);
     const flat = flatIdx(m);
     body.innerHTML = '<div class="story-line" id="sl"></div><div class="tray" id="tray"></div><div class="true-chip" id="tchip" hidden></div>';
@@ -79,7 +55,7 @@ export function createLessons(env) {
     env.lessonAnim(true);
     await step(800);
     if (!env.skipped()) bd.textContent = '';
-    if (audio.s.sound) speak(m.story.say, 'en-US', 1.05);
+    const narration = env.skipped() ? null : speak(m.story.say);
     const tiles = [];
     const addTile = (idx, from) => {
       const f = flat[idx] || { t: from.textContent, wi: m.chunks.length - 1, i: idx };
@@ -98,7 +74,9 @@ export function createLessons(env) {
     tray.classList.add('closed'); await step(350); tray.classList.add('flash'); audio.unlock();
     if (m.story.fact) { const t = $('#tchip'); t.hidden = false; t.innerHTML = `<b>TRUE</b> ${esc(m.story.fact)}`; await step(1800); }
     if (m.bonus) { const t = $('#tchip'); t.hidden = false; t.innerHTML = `<b>BONUS</b> ${esc(m.bonus.line)}`; await step(1800); }
-    env.lessonAnim(false); quiet();
+    await narration;
+    await afterVoice(guard);
+    env.lessonAnim(false);
     await rebuild(c, m, body);
   }
 
@@ -204,61 +182,70 @@ export function createLessons(env) {
     env.lessonAnim(true);
     // 1. listen
     $('#map-city').textContent = '';
-    if (audio.s.sound && !env.skipped()) { await speak(c.en, 'en-US', 1); await speak(shownCapital(c), ch.lang, 0.85); } else await step(1200);
-    quiet();
+    if (audio.s.sound) {
+      if (!env.skipped()) { await speak(c.en); await afterVoice(guard); }
+      if (!env.skipped()) { await speak(shownCapital(c), ch.lang || 'es-MX'); await afterVoice(guard); }
+    } else await step(1200);
     guard();
     // 2-6. count-in, call/response passes, ghost pass
     const cEl = (i) => $(`.ctile[data-i="${i}"]`), rEl = (i) => $(`.rtile[data-i="${i}"]`);
     const light = (el, on) => el && el.classList.toggle('lit', on);
-    let skipped = false;
-    const t0 = audio.startDrums(bpmEff, ch.groove, 0.8, 4);
-    const vis0 = env.playClock() + (t0 - audio.clock()) * 1000;
-    const atBeat = (b) => vis0 + b * B * 1000;
-    for (let i = 0; i < 4; i++) audio.click(t0 - (4 - i) * B);
+    let skipped = env.skipped();
+    const drumStart = skipped ? null : audio.startDrums(bpmEff, ch.groove, 0.8, 4);
+    const clock = drumStart === null ? () => env.playClock() / 1000 : () => audio.ctx.currentTime;
+    const t0 = drumStart ?? clock() + 0.12 + 4 * B;
+    const atBeat = (b) => t0 + b * B;
+    if (drumStart !== null) for (let i = 0; i < 4; i++) audio.click(t0 - (4 - i) * B);
     msg.textContent = 'Count in... 1 2 3 4';
     async function mark(beat, fn) {
       while (true) {
         guard();
         if (env.skipped()) { skipped = true; return; }
-        if (!env.paused() && env.playClock() >= atBeat(beat) - 6) break;
+        if (!env.paused() && clock() >= atBeat(beat) - 0.006) break;
         await frame();
       }
       fn();
+    }
+    // Queue all three passes before beat zero. The drum bus cancels their sounds on skip or quit.
+    if (drumStart !== null) {
+      for (let p = 0; p < 3; p++) {
+        const ps = p * passBeats;
+        let cb = 0; for (const x of ch.call) { audio.clap(atBeat(ps + cb)); cb += x.dur; }
+        let rb = callBeats; for (const b of ch.beats) {
+          b.notes.forEach((nt, i) => audio.chantNote(nt, atBeat(ps + rb + (i * b.dur) / b.notes.length)));
+          if (b.hit) audio.hit(b.hit, atBeat(ps + rb)); rb += b.dur;
+        }
+      }
     }
     await mark(0, () => {});
     for (let p = 0; p < 3 && !skipped; p++) {
       const ps = p * passBeats; const ghost = p === 2;
       msg.textContent = p === 0 ? 'Call...' : p === 1 ? 'Shout it with the beat!' : 'Ghost pass: say the chunks from memory!';
       $('#rrow').classList.toggle('ghost', ghost);
-      // schedule audio for this pass up front, exact on the audio clock
-      let cb = 0; for (const x of ch.call) { audio.clap(t0 + (ps + cb) * B); cb += x.dur; }
-      let rb = callBeats; for (const b of ch.beats) {
-        b.notes.forEach((nt, i) => audio.chantNote(nt, t0 + (ps + rb + (i * b.dur) / b.notes.length) * B));
-        if (b.hit) audio.hit(b.hit, t0 + (ps + rb) * B); rb += b.dur;
-      }
-      cb = 0; for (let i = 0; i < ch.call.length && !skipped; i++) { await mark(ps + cb, () => { light(cEl(i), true); }); await mark(ps + cb + ch.call[i].dur * 0.9, () => light(cEl(i), false)); cb += ch.call[i].dur; }
-      rb = callBeats; for (let i = 0; i < ch.beats.length && !skipped; i++) { await mark(ps + rb, () => { light(rEl(i), true); rEl(i).classList.add('hop'); }); await mark(ps + rb + ch.beats[i].dur * 0.9, () => { light(rEl(i), false); rEl(i).classList.remove('hop'); }); rb += ch.beats[i].dur; }
+      let cb = 0; for (let i = 0; i < ch.call.length && !skipped; i++) { await mark(ps + cb, () => { light(cEl(i), true); }); await mark(ps + cb + ch.call[i].dur * 0.9, () => light(cEl(i), false)); cb += ch.call[i].dur; }
+      let rb = callBeats; for (let i = 0; i < ch.beats.length && !skipped; i++) { await mark(ps + rb, () => { light(rEl(i), true); rEl(i).classList.add('hop'); }); await mark(ps + rb + ch.beats[i].dur * 0.9, () => { light(rEl(i), false); rEl(i).classList.remove('hop'); }); rb += ch.beats[i].dur; }
       await mark(ps + passBeats - 0.05, () => {});
     }
     guard();
-    audio.stopDrums(); env.lessonAnim(false); env.skipClear();
+    audio.stopDrums();
     $('#rrow').classList.remove('ghost');
     root().querySelectorAll('.lit, .hop').forEach((tile) => tile.classList.remove('lit', 'hop'));
     // 7. shout
     msg.textContent = `Shout it: ${ch.shout}`;
-    if (audio.s.sound) await speak(ch.shout, 'en-US', 1.1); else await step(900);
-    quiet(); guard();
+    if (audio.s.sound && !env.skipped()) { await speak(ch.shout); await afterVoice(guard); }
+    else await step(900);
+    guard();
+    env.lessonAnim(false); env.skipClear();
     // 8. play it
     msg.textContent = 'Play it! Type the capital: every right letter plays the tune.';
     $('#rrow').classList.add('playit');
-    const cap = [...shownCapital(c)]; const exp = [];
+    const exp = [];
     // expected letters with chunk bookkeeping (capital string comes from the answer key's display form)
-    const mc = m.capital; let ci = 0;
+    const mc = m.capital;
     const chunkOfLetter = []; flat.forEach((f) => { for (let k = 0; k < f.t.length; k++) chunkOfLetter.push({ f: f.i, k, len: f.t.length }); });
     let li = 0; for (const chr of [...mc]) { if (chr === ' ') exp.push({ sp: true, ch: ' ' }); else { exp.push({ ch: chr, ...chunkOfLetter[li] }); li++; } }
-    void cap; void ci;
     let pos = 0; input.value = ''; awaiting('play');
-    const drumT = audio.startDrums(bpmEff, ch.groove, 0.25, 0); void drumT;
+    audio.startDrums(bpmEff, ch.groove, 0.25);
     let finish; const fin = new Promise((r) => { finish = r; });
     gate((e) => {
       if (e.key.length !== 1) return false;
@@ -267,7 +254,7 @@ export function createLessons(env) {
       const w = exp[pos]; if (!w) return true;
       if (normalize(e.key) === normalize(w.ch)) {
         const b = ch.beats[w.f]; const noteIdx = Math.min(b.notes.length - 1, Math.floor((w.k / w.len) * b.notes.length));
-        audio.chantNote(b.notes[noteIdx], audio.clock() + 0.01, 0.35, 0.2); if (w.k === 0 && b.hit) audio.hit(b.hit, audio.clock() + 0.01);
+        audio.playChantLetter(b.notes[noteIdx], w.k === 0 ? b.hit : null);
         input.value += w.ch; pos++;
         const t = rEl(w.f); t.classList.add('hop', 'lit'); setTimeout(() => t.classList.remove('hop', 'lit'), 220 * Math.max(0.3, K() * 3));
         fx.burst(...centerOf(t), { n: 6, speed: 220 });
@@ -279,7 +266,21 @@ export function createLessons(env) {
     gate(null); awaiting(null);
     audio.stopDrums(); input.value = '';
     msg.textContent = 'Here is your tune!';
-    audio.playMotif(m); $('#rrow').classList.add('reward'); for (let i = 0; i < ch.beats.length; i++) { light(rEl(i), true); await env.wait(Math.max(0.12, ch.beats[i].dur * B * 0.9) * 1000 * K()); light(rEl(i), false); }
+    const motif = audio.playMotif(m, bpmEff);
+    const rewardClock = motif ? () => audio.ctx.currentTime : () => env.playClock() / 1000;
+    const waitBeat = async (time) => {
+      while (env.paused() || rewardClock() < time) { guard(); await frame(); }
+      guard();
+    };
+    $('#rrow').classList.add('reward');
+    let at = motif?.start ?? rewardClock();
+    for (let i = 0; i < ch.beats.length; i++) {
+      await waitBeat(at); light(rEl(i), true);
+      at += ch.beats[i].dur * B;
+      await waitBeat(at); light(rEl(i), false);
+    }
+    if (motif) await waitBeat(motif.end);
+    audio.stopMotif();
     $('#rrow').classList.remove('playit', 'reward');
   }
 
@@ -339,6 +340,6 @@ export function createLessons(env) {
     el.querySelectorAll('.pl').forEach((l) => { if (!keep.has(l)) { l.textContent = ''; l.classList.add('blank'); } });
     into.innerHTML = ''; into.appendChild(el); into.hidden = false;
   }
-  const hide = () => { root().hidden = true; root().innerHTML = ''; delete root().dataset.holes; awaiting(null); gate(null); env.lessonAnim(false); env.skipClear(); audio.stopDrums(); quiet(); };
-  return { run, pictureHint, letterHint, hide };
+  const hide = (reason = 'screen-change') => { stopVoice(reason); root().hidden = true; root().innerHTML = ''; delete root().dataset.holes; awaiting(null); gate(null); env.lessonAnim(false); env.skipClear(); audio.stopDrums(); };
+  return { run, pictureHint, letterHint, hide, stopVoice, voiceEvents: voice.events };
 }

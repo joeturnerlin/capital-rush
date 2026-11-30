@@ -66,4 +66,4 @@ document.addEventListener('visibilitychange', () => {
 });
 // unlock audio on the first user gesture
 addEventListener('pointerdown', () => audio.ensure(), { once: false });
-window.__capitalRush = { ready: true, audio };
+window.__capitalRush = { ready: true, audio, voiceEvents: game.voiceEvents };

@@ -1,6 +1,6 @@
 // The deploy script stamps VERSION from the runtime files. A waiting worker keeps
 // a complete new release ready without changing the files under an open game.
-const VERSION = 'capital-rush-deploy-1cb4d33de1fa372290480957776313db27727a0c3cae14bb96ca0fe210c5b4e2';
+const VERSION = 'capital-rush-deploy-23ccfed0e9d0bbd83816001c14e0a45ff89c27ee4e28b171eeb03a0702ae261d';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'mnemonics/mnemonics.json',
   'src/main.js', 'src/game.js', 'src/lesson.js', 'src/audio.js', 'src/fx.js', 'src/map.js', 'src/matcher.js',
@@ -12,8 +12,14 @@ const scopeSuffix = ':' + self.registration.scope;
 const cacheName = VERSION + scopeSuffix;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) =>
-    cache.addAll(FILES.map((file) => new Request(new URL(file, self.registration.scope), { cache: 'reload' })))));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    const request = (file) => new Request(new URL(file, self.registration.scope), { cache: 'reload' });
+    await cache.addAll(FILES.map(request));
+    // Old tabs keep this release's voice assets even if a newer deploy drops a line.
+    const index = await (await cache.match(request('audio/voice/index.json'))).json();
+    await cache.addAll([...new Set(Object.values(index))].map((file) => request('audio/voice/' + file)));
+  })());
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
@@ -32,9 +38,6 @@ self.addEventListener('fetch', (event) => {
     const cache = await caches.open(cacheName);
     const hit = await cache.match(request, { ignoreSearch: true });
     if (hit) return hit;
-    const response = await fetch(request);
-    // Recorded voice lines are cached the first time they play, so they work offline afterwards.
-    if (response.ok && request.url.includes('/audio/voice/')) cache.put(request, response.clone());
-    return response;
+    return fetch(request);
   })());
 });
