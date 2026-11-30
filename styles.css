@@ -73,6 +73,17 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
 .logo span { display: block; background: linear-gradient(180deg, #fff 20%, #ffd9ec 55%, var(--pink) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 0 rgba(120,20,90,.9)) drop-shadow(0 0 28px rgba(255,61,154,.5)); }
 .logo .l2 { background: linear-gradient(180deg, #fff 10%, #b9f8ff 50%, var(--cyan) 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 6px 0 rgba(10,80,130,.9)) drop-shadow(0 0 28px rgba(45,226,230,.5)); margin-left: 40px; }
 .tag { font-size: 22px; color: var(--dim); margin: 14px 0 14px; }
+/* "Julian Businessman presents" + the pixel Julian from Wall Street Warrior pacing in front of the title */
+.title-wrap { position: relative; width: fit-content; padding-right: 24px; }
+.presents { margin: 0 0 10px; font-family: var(--display); font-size: 20px; letter-spacing: 3px; text-transform: uppercase; color: var(--yellow); }
+.walker { --w: clamp(72px, 10vh, 104px); position: absolute; z-index: 2; bottom: calc(var(--w) * -0.18); left: 0; width: var(--w); height: var(--w); pointer-events: none;
+  background: url(icons/julian-walk.png) 20% 0 / 600% 100% no-repeat; image-rendering: pixelated; filter: drop-shadow(0 4px 0 rgba(0,0,0,.45));
+  animation: julian-step .36s steps(2) infinite, julian-pace 12s linear infinite; }
+@keyframes julian-step { from { background-position-x: 20%; } to { background-position-x: 60%; } }
+@keyframes julian-pace {
+  0% { left: 0; transform: scaleX(1); } 47.9% { left: calc(100% - var(--w)); transform: scaleX(1); }
+  48% { left: calc(100% - var(--w)); transform: scaleX(-1); } 99.9% { left: 0; transform: scaleX(-1); } 100% { left: 0; transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .walker { animation: none; left: auto; right: 0; background-position-x: 0; } }
 #menu-list { display: grid; gap: 10px; max-width: 640px; }
 .mode { display: flex; align-items: center; gap: 18px; text-align: left; padding: clamp(5px, 1.1vh, 11px) 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,.2); border-bottom: 5px solid rgba(0,0,0,.35); background: linear-gradient(100deg, var(--c1), var(--c2)); transition: transform .14s cubic-bezier(.3,1.6,.5,1), filter .2s; position: relative; }
 .mode kbd { font-size: 24px; min-width: 2.2em; background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.3); }
@@ -485,6 +496,8 @@ kbd { font-family: var(--font); font-weight: 700; font-size: 18px; background: r
   .logo { font-size: clamp(46px, 15vw, 70px); }
   .logo .l2 { margin-left: 24px; }
   .tag { font-size: 17px; margin: 10px 0; }
+  .presents { font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .walker { --w: 64px; }
   .mode { gap: 12px; padding: 9px 16px; border-radius: 16px; }
   .mode .mt { font-size: 23px; }
   .mode small { font-size: 15px; }

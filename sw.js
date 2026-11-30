@@ -1,12 +1,12 @@
 // The deploy script stamps VERSION from the runtime files. A waiting worker keeps
 // a complete new release ready without changing the files under an open game.
-const VERSION = 'capital-rush-deploy-3eb75ceecbecf23b7ce1097421b5a12da0ad8c6902b28ce8041ccbb30ec1053f';
+const VERSION = 'capital-rush-deploy-1cb4d33de1fa372290480957776313db27727a0c3cae14bb96ca0fe210c5b4e2';
 const FILES = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest', 'mnemonics/mnemonics.json',
   'src/main.js', 'src/game.js', 'src/lesson.js', 'src/audio.js', 'src/fx.js', 'src/map.js', 'src/matcher.js',
   'src/mnem.js', 'src/voice.js', 'audio/voice/index.json', 'src/scheduler.js', 'src/store.js', 'src/data/capitals.js', 'vendor/data/world.js',
   'vendor/fonts/fredoka-latin-500-normal.woff2', 'vendor/fonts/fredoka-latin-700-normal.woff2', 'vendor/fonts/lilita-one-latin-400-normal.woff2',
-  'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/julian-walk.png',
 ];
 const scopeSuffix = ':' + self.registration.scope;
 const cacheName = VERSION + scopeSuffix;

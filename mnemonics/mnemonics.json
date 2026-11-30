@@ -9,7 +9,7 @@
   "shared": {
     "san": {
       "title": "SAN means SAINT",
-      "line": "Four capitals start with SAN, the Spanish word for saint: San José, San Juan, San Salvador, and Santo Domingo (SANTO is the long form). That's why their pictures have a little halo over the S. Starting with SAN is the easy part. Each picture helps you remember the word that comes after it.",
+      "line": "Four capitals start with SAN, the Spanish word for saint: San José, San Juan, San Salvador and Santo Domingo. That's why their pictures have a little halo over the S. Santiago in Chile is different: one word, SANT from SANTa.",
       "countries": [
         "Costa Rica",
         "Puerto Rico",
@@ -18,8 +18,8 @@
       ]
     },
     "ciudadDe": {
-      "title": "CIU-DAD DE = the City Is Under DAD, DEfinitely",
-      "line": "Three capitals are just \"City of\" + the country. Dad sat on all three and split My Giant Pants (M-G-P): México (he sat on the X), Guatemala (bad gut), Panamá (stuck in the canal).",
+      "title": "CIUDAD DE = City Is Under DAD",
+      "line": "Three capitals are just \"City of\" plus the country's own name: Mexico, Guatemala and Panama. In all three stories Dad sits on the country. Spell it C-I-U (City Is Under), DAD, then DE (DEfinitely), then the country again.",
       "countries": [
         "Mexico",
         "Guatemala",
@@ -28,7 +28,7 @@
     },
     "ricaRico": {
       "title": "The two RICH ones",
-      "line": "Costa RICA and Puerto RICO both get SAN + a J name. Copy the first vowel of the country: cOsta → jOsé, pUerto → jUan.",
+      "line": "Costa RICA and Puerto RICO both start with SAN. Costa Rica: SAN fishes with a J-hook, not a HOSE (San José). Puerto Rico: SAN JUggles AN anchor (San Juan).",
       "countries": [
         "Costa Rica",
         "Puerto Rico"
@@ -36,7 +36,7 @@
     },
     "guays": {
       "title": "The two -guay guys",
-      "line": "PARA-GUY parachutes onto A SUN (Asunción). U-R-U-GUY films a MONTE VIDEO (Montevideo).",
+      "line": "PARA-GUY parachutes onto A SUN: \"Cooked! I'm ON fire!\" (Asunción). URU-GUY climbs a MONTE to film a VIDEO (Montevideo).",
       "countries": [
         "Paraguay",
         "Uruguay"
@@ -44,7 +44,7 @@
     },
     "equators": {
       "title": "The two equator countries",
-      "line": "Ecuador has the mosQUITO (Quito). Equatorial GUINEA has the guinea pig in MA's LAB (Malabo).",
+      "line": "Ecuador: so hot, the mosquito's MOS melted off (Quito). Equatorial GUINEA: the guinea pig blew up MA's LAB. Oh no! (Malabo).",
       "countries": [
         "Ecuador",
         "Equatorial Guinea"
@@ -68,9 +68,8 @@
         ]
       ],
       "traps": [
-        "bUEno: U before E. Point at the farter: 'U... Eww!'",
-        "AIR + ES: the English word AIR is hiding in it (not 'Aries').",
-        "Both words end in S: good airS."
+        "U... EWW: U before E in BUENO.",
+        "Good AIR + ES: both words end in S."
       ],
       "story": {
         "countryCue": "ARGH-entina",
@@ -80,7 +79,7 @@
             "k": "country"
           },
           {
-            "t": "-entina! Who farted?! We need good air, fast: ",
+            "t": "-entina! Who farted? U... EWW! We need good air: ",
             "k": "plain"
           },
           {
@@ -116,8 +115,8 @@
             "k": "plain"
           }
         ],
-        "text": "ARGH-entina! Who farted?! We need good air, fast: BUENO-S AIR-ES.",
-        "say": "Argh-entina! Who farted? We need good air, fast: Buenos Aires.",
+        "text": "ARGH-entina! Who farted? U... EWW! We need good air: BUENO-S AIR-ES.",
+        "say": "Argh-entina! Who farted? You... eww! We need good air: Buenos Aires.",
         "fact": "Buenos Aires literally means 'good airs' (fair winds)."
       },
       "picture": {
@@ -156,7 +155,7 @@
             "motion": "slide"
           }
         ],
-        "caption": "U... Eww! Blow it out with AIR."
+        "caption": "U... EWW! We need good AIR."
       },
       "chant": {
         "bpm": 96,
@@ -189,7 +188,7 @@
               64
             ],
             "hit": "raspberry",
-            "cue": "BWAY-no"
+            "cue": "b-U-E-no"
           },
           {
             "chunk": "s",
@@ -198,7 +197,7 @@
               62
             ],
             "hit": null,
-            "cue": "S!"
+            "cue": "S"
           },
           {
             "chunk": "Air",
@@ -216,10 +215,10 @@
               64
             ],
             "hit": null,
-            "cue": "E-S!"
+            "cue": "E-S"
           }
         ],
-        "shout": "B-U-E: U before E! AIR, plus E-S!"
+        "shout": "U... EWW! B-U-E-N-O-S! Good AIR-ES!"
       }
     },
     {
@@ -234,8 +233,7 @@
         ]
       ],
       "traps": [
-        "C, not K or S.",
-        "Ends in CRE, like CREam (not 'cer')."
+        "SU from SUgar, CRE from CREam: C-R-E, not \"cer\"."
       ],
       "story": {
         "countryCue": "BOWL-ivia",
@@ -250,7 +248,7 @@
           },
           {
             "t": "SU",
-            "k": "chunk"
+            "k": "trap"
           },
           {
             "t": "gar ",
@@ -295,7 +293,7 @@
             "motion": "drip"
           }
         ],
-        "caption": "SUgar + CREam = SUCRE"
+        "caption": "A bowl of SUgar CREam."
       },
       "chant": {
         "bpm": 100,
@@ -323,7 +321,7 @@
               64
             ],
             "hit": null,
-            "cue": "SU"
+            "cue": "SUgar"
           },
           {
             "chunk": "cre",
@@ -332,10 +330,10 @@
               67
             ],
             "hit": "ding",
-            "cue": "CRE!"
+            "cue": "CREam!"
           }
         ],
-        "shout": "S-U! C-R-E! Sugar cream!"
+        "shout": "SUgar CREam! S-U, C-R-E! SUCRE!"
       },
       "bonus": {
         "capital": "La Paz",
@@ -364,9 +362,8 @@
         ]
       ],
       "traps": [
-        "I before A: 'I... A... GO!'",
-        "SANT, not SAINT.",
-        "One word, no space."
+        "SANT from SANTa, then I... A... GO! in that order.",
+        "One word, no space (not San Tiago)."
       ],
       "story": {
         "countryCue": "CHILE pepper",
@@ -385,10 +382,10 @@
           },
           {
             "t": "SANT",
-            "k": "chunk"
+            "k": "trap"
           },
           {
-            "t": "a took one bite. \"",
+            "t": "a took one bite and ran to the bathroom: \"",
             "k": "plain"
           },
           {
@@ -412,12 +409,12 @@
             "k": "chunk"
           },
           {
-            "t": "!\" he yelled, sprinting for the bathroom.",
+            "t": "!\"",
             "k": "plain"
           }
         ],
-        "text": "A red-hot CHILE pepper! SANTa took one bite. \"I... A... GO!\" he yelled, sprinting for the bathroom.",
-        "say": "A red-hot chile pepper! Santa took one bite. I... A... Go! he yelled, sprinting for the bathroom."
+        "text": "A red-hot CHILE pepper! SANTa took one bite and ran to the bathroom: \"I... A... GO!\"",
+        "say": "A red-hot chile pepper! Santa took one bite and ran to the bathroom: I... A... GO!"
       },
       "picture": {
         "scene": "SANTIAGO in a row. The S wears a Santa hat. The dot of the i is a flame. The second A sweats. The last two letters, GO, lean forward with speed lines, racing toward a toilet at the right edge.",
@@ -463,7 +460,7 @@
             "motion": "slide"
           }
         ],
-        "caption": "SANT... I... A... GO!"
+        "caption": "SANTa yells: I... A... GO!"
       },
       "chant": {
         "bpm": 112,
@@ -487,7 +484,7 @@
               60
             ],
             "hit": null,
-            "cue": "SANT"
+            "cue": "SANTa"
           },
           {
             "chunk": "i",
@@ -517,7 +514,7 @@
             "cue": "GO!"
           }
         ],
-        "shout": "S-A-N-T! I! A! GO!"
+        "shout": "SANTa! I! A! GO! SANT-I-A-GO!"
       }
     },
     {
@@ -533,12 +530,10 @@
         ]
       ],
       "traps": [
-        "The middle is GOT, with an O. Never 'Bogata'.",
-        "O, O, then A: both nostrils are O's.",
-        "One T."
+        "BO GOT A: the middle is GOT, never \"Bogata\"."
       ],
       "story": {
-        "countryCue": "COLO-mbia: COLOssal",
+        "countryCue": "COLO-mbia",
         "segments": [
           {
             "t": "In ",
@@ -573,18 +568,18 @@
             "k": "chunk"
           },
           {
-            "t": " COLOssal booger. It needed its own seat on the bus.",
+            "t": " COLOssal booger.",
             "k": "plain"
           }
         ],
-        "text": "In COLOmbia, BO GOT A COLOssal booger. It needed its own seat on the bus.",
-        "say": "In Colombia, Bo got a colossal booger. It needed its own seat on the bus."
+        "text": "In COLOmbia, BO GOT A COLOssal booger.",
+        "say": "In Colombia, Bo got a colossal booger."
       },
       "picture": {
-        "scene": "A huge cartoon nose seen from the front. The two O's of BOGOTÁ are its nostrils, with the G as the bridge between them. A green booger stretches down from the second O.",
+        "scene": "A huge cartoon nose seen from the front. The two O's of BOGOTÁ are its nostrils, with the G as the bridge between them. A colossal green booger stretches down from the second O.",
         "backdrop": [
           "👃",
-          "🚌"
+          "🤧"
         ],
         "letterArt": [
           {
@@ -606,7 +601,7 @@
             "motion": "drip"
           }
         ],
-        "caption": "Two O nostrils. BO GOT A booger."
+        "caption": "BO GOT A colossal booger."
       },
       "chant": {
         "bpm": 92,
@@ -655,7 +650,7 @@
             "cue": "A!"
           }
         ],
-        "shout": "BO! GOT! A! O, O, then A!"
+        "shout": "BO GOT A booger! B-O, G-O-T, A! BOGOTÁ!"
       }
     },
     {
@@ -673,19 +668,22 @@
         ]
       ],
       "traps": [
-        "J, not H: it's a J-hook, not a HOSE.",
-        "cOSta → jOSé: both have O-S.",
+        "J-hook, not a HOSE: J, never H.",
         "Two words: SAN + JOSÉ."
       ],
       "story": {
-        "countryCue": "Costa Rica = rich coast",
+        "countryCue": "COSTA RICA",
         "segments": [
+          {
+            "t": "In ",
+            "k": "plain"
+          },
           {
             "t": "COSTA RICA",
             "k": "country"
           },
           {
-            "t": " = rich coast. ",
+            "t": ", ",
             "k": "plain"
           },
           {
@@ -693,7 +691,7 @@
             "k": "chunk"
           },
           {
-            "t": " can't fish up gold with a HOSE. He needs a hook shaped like a J: ",
+            "t": " fishes with a J-hook, not a HOSE: ",
             "k": "plain"
           },
           {
@@ -713,15 +711,14 @@
             "k": "plain"
           }
         ],
-        "text": "COSTA RICA = rich coast. SAN can't fish up gold with a HOSE. He needs a hook shaped like a J: JO-SÉ.",
-        "say": "Costa Rica means rich coast. San can't fish up gold with a hose. He needs a hook shaped like a J: José.",
-        "fact": "Costa Rica means 'rich coast' in Spanish."
+        "text": "In COSTA RICA, SAN fishes with a J-hook, not a HOSE: JO-SÉ.",
+        "say": "In Costa Rica, San fishes with a J-hook, not a hose: José."
       },
       "picture": {
-        "scene": "Sea and a strip of beach. The J of JOSÉ hangs from a fishing line as a hook, bobbing; the O right after it is a gold coin caught on the hook. A tangled garden hose lies on the sand with a red X over it.",
+        "scene": "Sea and a strip of beach. The J of JOSÉ hangs from a fishing line as a hook; a fish bites the O right after it. A tangled garden hose lies on the sand with a red X over it. A tiny halo floats over the S of SAN.",
         "backdrop": [
           "🌊",
-          "🏖️",
+          "🎣",
           "🚫"
         ],
         "letterArt": [
@@ -748,12 +745,12 @@
             "start": 1,
             "len": 1,
             "letters": "o",
-            "becomes": "The O is a shiny gold coin caught on the J",
-            "emoji": "🪙",
+            "becomes": "A fish bites the O, caught on the J-hook",
+            "emoji": "🐟",
             "motion": "pulse"
           }
         ],
-        "caption": "J is the hook. O is the gold. No hose."
+        "caption": "SAN fishes with a J-hook, not a HOSE."
       },
       "chant": {
         "bpm": 100,
@@ -794,7 +791,7 @@
               67
             ],
             "hit": "splash",
-            "cue": "J-O!"
+            "cue": "J-hook!"
           },
           {
             "chunk": "sé",
@@ -803,10 +800,10 @@
               72
             ],
             "hit": "ding",
-            "cue": "S-E!"
+            "cue": "S-É"
           }
         ],
-        "shout": "J, not H! J-O-S-E!"
+        "shout": "J-hook, not a HOSE! SAN, J-O-S-É! SAN JOSÉ!"
       }
     },
     {
@@ -826,10 +823,8 @@
         ]
       ],
       "traps": [
-        "B, not V: CuBa lends its B to HaBana.",
-        "Starts with LA (two words).",
-        "BANA = banana with the last NA bitten off. One N.",
-        "Every vowel is an A."
+        "BANA from BANAna: B, not V, and one N.",
+        "Two words: LA + HABANA."
       ],
       "story": {
         "countryCue": "CUBE-a",
@@ -843,7 +838,7 @@
             "k": "country"
           },
           {
-            "t": "-a, bananas grow in cubes. One sings \"",
+            "t": "-a, a cube-shaped banana sings \"",
             "k": "plain"
           },
           {
@@ -871,8 +866,8 @@
             "k": "plain"
           }
         ],
-        "text": "In CUBE-a, bananas grow in cubes. One sings \"LA!\", laughs \"HA!\" and gets its end bitten off: BANA.",
-        "say": "In Cube-a, bananas grow in cubes. One sings La!, laughs Ha!, and gets its end bitten off: bana."
+        "text": "In CUBE-a, a cube-shaped banana sings \"LA!\", laughs \"HA!\" and gets its end bitten off: BANA.",
+        "say": "In Cube-a, a cube-shaped banana sings la! laughs ha! and gets its end bitten off: bana."
       },
       "picture": {
         "scene": "A big ice cube. On top, the letters B-A-N-A are banana-yellow, with a bite mark after the last A where the 'NA' used to be. Music notes rise from LA; HA shakes with laughter.",
@@ -918,7 +913,7 @@
             "motion": "wobble"
           }
         ],
-        "caption": "LA! HA! BANA(na). It's CuBa's B."
+        "caption": "LA! HA! BANA(na), end bitten off."
       },
       "chant": {
         "bpm": 104,
@@ -961,10 +956,10 @@
               60
             ],
             "hit": "boom",
-            "cue": "BA-NA"
+            "cue": "BANA(na)"
           }
         ],
-        "shout": "LA! HA! B-A-N-A! B like Cuba!"
+        "shout": "LA! HA! BANA! LA HABANA!"
       }
     },
     {
@@ -983,19 +978,18 @@
         ]
       ],
       "traps": [
-        "SANTO ends in O (not Santa, not just San): TO-pple.",
-        "DOMINican → DOMINgo: same first five letters.",
-        "DOMIN + GO, nothing in between (not 'Dominigo')."
+        "SAN + TO from TOpples: SANTO ends in O.",
+        "DOMIN from DOMINoes, then GO (not \"Dominigo\")."
       ],
       "story": {
-        "countryCue": "DOMIN-ican = DOMIN-oes",
+        "countryCue": "DOMIN-ican",
         "segments": [
           {
             "t": "DOMIN",
             "k": "country"
           },
           {
-            "t": "ican → dominoes! ",
+            "t": "ican Republic: ",
             "k": "plain"
           },
           {
@@ -1011,15 +1005,15 @@
             "k": "trap"
           },
           {
-            "t": "pples 10,000 ",
+            "t": "pples the ",
             "k": "plain"
           },
           {
             "t": "DOMIN",
-            "k": "chunk"
+            "k": "trap"
           },
           {
-            "t": "oes with one giant sneeze. ",
+            "t": "oes. ",
             "k": "plain"
           },
           {
@@ -1031,13 +1025,13 @@
             "k": "plain"
           }
         ],
-        "text": "DOMINican → dominoes! SAN TOpples 10,000 DOMINoes with one giant sneeze. GO!",
-        "say": "Dominican, dominoes! San topples ten thousand dominoes with one giant sneeze. Go!"
+        "text": "DOMINican Republic: SAN TOpples the DOMINoes. GO!",
+        "say": "Dominican Republic: San topples the dominoes. Go!"
       },
       "picture": {
-        "scene": "Every letter of SANTO DOMINGO is printed on its own standing domino tile. All three O's are single black domino dots. A sneeze cloud hits the S and the tiles fall left to right.",
+        "scene": "Every letter of SANTO DOMINGO is printed on its own standing domino tile. All three O's are single black domino dots. A tiny man with a halo pushes the S and the tiles fall left to right.",
         "backdrop": [
-          "🤧",
+          "😇",
           "💥"
         ],
         "letterArt": [
@@ -1078,7 +1072,7 @@
             "motion": "topple"
           }
         ],
-        "caption": "DOMINican → DOMIN-GO! SantO ends in a dot."
+        "caption": "SAN TOpples the DOMINoes. GO!"
       },
       "chant": {
         "bpm": 120,
@@ -1131,7 +1125,7 @@
               69
             ],
             "hit": "click",
-            "cue": "TO!"
+            "cue": "TOpples"
           },
           {
             "chunk": "Domin",
@@ -1141,7 +1135,7 @@
               64
             ],
             "hit": "click",
-            "cue": "DOM-in"
+            "cue": "DOMINoes"
           },
           {
             "chunk": "go",
@@ -1153,7 +1147,7 @@
             "cue": "GO!"
           }
         ],
-        "shout": "S-A-N-T-O! DOMIN, GO!"
+        "shout": "SAN TOpples the DOMINoes! GO! SANTO DOMINGO!"
       }
     },
     {
@@ -1168,18 +1162,18 @@
         ]
       ],
       "traps": [
-        "QU, not K: the QU is in eQUator and in mosQUITO.",
-        "One T, ends in O: mos-QUITO."
+        "mosQUITO minus MOS: QU, never K.",
+        "One T, ends in O."
       ],
       "story": {
-        "countryCue": "Ecuador = equator",
+        "countryCue": "ECUADOR = equator",
         "segments": [
           {
             "t": "ECUADOR",
             "k": "country"
           },
           {
-            "t": " means equator. It's so hot there, a mos",
+            "t": " is on the equator. So hot, a mosquito's MOS melted off: ",
             "k": "plain"
           },
           {
@@ -1187,16 +1181,20 @@
             "k": "trap"
           },
           {
+            "t": "-",
+            "k": "plain"
+          },
+          {
             "t": "ITO",
             "k": "chunk"
           },
           {
-            "t": "'s \"mos\" melted off. What's left still bites.",
+            "t": ".",
             "k": "plain"
           }
         ],
-        "text": "ECUADOR means equator. It's so hot there, a mosQUITO's \"mos\" melted off. What's left still bites.",
-        "say": "Ecuador means equator. It's so hot there, a mosquito's moss melted off. What's left still bites: Quito.",
+        "text": "ECUADOR is on the equator. So hot, a mosquito's MOS melted off: QU-ITO.",
+        "say": "Ecuador is on the equator. So hot, a mosquito's moss melted off: Quito.",
         "fact": "Ecuador is the Spanish word for equator, and Quito sits almost on it."
       },
       "picture": {
@@ -1226,7 +1224,7 @@
             "motion": "drip"
           }
         ],
-        "caption": "mos-QUITO on the eQUator. Q-U!"
+        "caption": "So hot, the mosquito's MOS melted off."
       },
       "chant": {
         "bpm": 108,
@@ -1254,7 +1252,7 @@
               67
             ],
             "hit": "buzz",
-            "cue": "Q-U!"
+            "cue": "mos-QU"
           },
           {
             "chunk": "ito",
@@ -1264,10 +1262,10 @@
               60
             ],
             "hit": "pop",
-            "cue": "EE-toe"
+            "cue": "ITO"
           }
         ],
-        "shout": "Q-U! Q-U! I-T-O!"
+        "shout": "Melt the MOS off mosQUITO! Q-U-I-T-O!"
       }
     },
     {
@@ -1286,12 +1284,10 @@
         ]
       ],
       "traps": [
-        "Swap EL for SAN. Everything else is copied from the country.",
-        "SAL-VA-DOR ends in DOR (no E after it).",
-        "Two words."
+        "Erase EL, write SAN. The rest is copied from the country."
       ],
       "story": {
-        "countryCue": "EL Salvador",
+        "countryCue": "EL SALVADOR",
         "segments": [
           {
             "t": "EL SALVADOR",
@@ -1306,7 +1302,7 @@
             "k": "trap"
           },
           {
-            "t": " copied it: erased EL, wrote his own name, kept ",
+            "t": " copied it: erased EL, wrote SAN, kept ",
             "k": "plain"
           },
           {
@@ -1334,8 +1330,8 @@
             "k": "plain"
           }
         ],
-        "text": "EL SALVADOR did the homework. Lazy SAN copied it: erased EL, wrote his own name, kept SAL-VA-DOR.",
-        "say": "El Salvador did the homework. Lazy San copied it: erased El, wrote his own name, and kept Salvador."
+        "text": "EL SALVADOR did the homework. Lazy SAN copied it: erased EL, wrote SAN, kept SAL-VA-DOR.",
+        "say": "El Salvador did the homework. Lazy San copied it: erased El, wrote San, kept Salvador."
       },
       "picture": {
         "scene": "A lined homework page titled EL SALVADOR. An eraser rubs out EL; a pencil scribbles SAN in the gap in messy handwriting. SALVADOR stays in neat print.",
@@ -1354,7 +1350,7 @@
             "motion": "pop"
           }
         ],
-        "caption": "Erase EL. Write SAN. Done."
+        "caption": "Erase EL, write SAN."
       },
       "chant": {
         "bpm": 96,
@@ -1416,7 +1412,7 @@
             "cue": "DOR"
           }
         ],
-        "shout": "No EL! SAN! SAL-VA-DOR!"
+        "shout": "Erase EL! Write SAN! SAN SAL-VA-DOR!"
       }
     },
     {
@@ -1432,12 +1428,10 @@
         ]
       ],
       "traps": [
-        "MA + LAB + O: the vowels go A, A, O (not 'Malobo').",
-        "One L, one B.",
-        "Ends in a single O."
+        "MA + LAB + O: the vowels go A, A, O (not \"Malobo\")."
       ],
       "story": {
-        "countryCue": "Equatorial GUINEA pig",
+        "countryCue": "GUINEA pig",
         "segments": [
           {
             "t": "The Equatorial ",
@@ -1448,7 +1442,7 @@
             "k": "country"
           },
           {
-            "t": " pig runs ",
+            "t": " pig blew up ",
             "k": "plain"
           },
           {
@@ -1464,23 +1458,23 @@
             "k": "trap"
           },
           {
-            "t": ". He mixes two potions: \"",
+            "t": ". ",
             "k": "plain"
           },
           {
             "t": "O",
-            "k": "trap"
+            "k": "chunk"
           },
           {
-            "t": "!\" No more eyebrows.",
+            "t": "h no!",
             "k": "plain"
           }
         ],
-        "text": "The Equatorial GUINEA pig runs MA's LAB. He mixes two potions: \"O!\" No more eyebrows.",
-        "say": "The Equatorial Guinea pig runs Ma's lab. He mixes two potions. Oh! No more eyebrows."
+        "text": "The Equatorial GUINEA pig blew up MA's LAB. Oh no!",
+        "say": "The Equatorial Guinea pig blew up Ma's lab. Oh no!"
       },
       "picture": {
-        "scene": "A lab bench. Both A's are cone-shaped lab flasks bubbling green. The O is the wide-open mouth of a guinea pig in a lab coat, eyebrows singed off, smoke rising.",
+        "scene": "A lab bench mid-explosion. Both A's are cone-shaped lab flasks bubbling green. The O is the wide-open \"Oh no!\" mouth of a guinea pig in a lab coat, eyebrows singed off, smoke rising.",
         "backdrop": [
           "🐹",
           "🥼",
@@ -1515,7 +1509,7 @@
             "motion": "pop"
           }
         ],
-        "caption": "MA's LAB... O! (A, A, then O)"
+        "caption": "Guinea pig blew up MA's LAB. Oh!"
       },
       "chant": {
         "bpm": 100,
@@ -1559,7 +1553,7 @@
               60
             ],
             "hit": null,
-            "cue": "MA"
+            "cue": "MA's"
           },
           {
             "chunk": "lab",
@@ -1577,10 +1571,10 @@
               72
             ],
             "hit": "boom",
-            "cue": "O!"
+            "cue": "Oh!"
           }
         ],
-        "shout": "MA! LAB! O! A, A, O!"
+        "shout": "MA's LAB! Oh no! MA-LAB-O!"
       }
     },
     {
@@ -1607,10 +1601,9 @@
         ]
       ],
       "traps": [
-        "C-I-U: City Is Under. I comes before U.",
-        "ciuDAD ends in the word DAD: D on both ends.",
-        "Don't drop the little DE (DEfinitely).",
-        "GU-ATE-MALA: 'ate' in the middle (not 'Guatamala')."
+        "City Is Under DAD: C-I-U, I before U.",
+        "Don't drop DE (DEfinitely).",
+        "GUt ATE MALA: ATE in the middle (not \"Guatamala\")."
       ],
       "story": {
         "countryCue": "GU-ATE-MALA",
@@ -1665,7 +1658,7 @@
           },
           {
             "t": "GU",
-            "k": "trap"
+            "k": "chunk"
           },
           {
             "t": "t ",
@@ -1684,12 +1677,12 @@
             "k": "chunk"
           },
           {
-            "t": " (bad), so he had to sit. Hard.",
+            "t": ".",
             "k": "plain"
           }
         ],
-        "text": "GUATEMALA: the City Is Under DAD, DEfinitely. His GUt ATE something MALA (bad), so he had to sit. Hard.",
-        "say": "Guatemala: the city is under Dad, definitely. His gut ate something mala, that's bad, so he had to sit. Hard.",
+        "text": "GUATEMALA: the City Is Under DAD, DEfinitely. His GUt ATE something MALA.",
+        "say": "Guatemala: the city is under Dad, definitely. His gut ate something mala.",
         "fact": "Ciudad means 'city' and mala means 'bad' in Spanish."
       },
       "picture": {
@@ -1727,7 +1720,7 @@
             "motion": "wobble"
           }
         ],
-        "caption": "City Is Under DAD, DEfinitely. GUt ATE MALA."
+        "caption": "City Is Under DAD. GUt ATE MALA."
       },
       "chant": {
         "bpm": 92,
@@ -1759,7 +1752,7 @@
               60
             ],
             "hit": "click",
-            "cue": "C!"
+            "cue": "City"
           },
           {
             "chunk": "i",
@@ -1768,7 +1761,7 @@
               62
             ],
             "hit": "click",
-            "cue": "I!"
+            "cue": "Is"
           },
           {
             "chunk": "u",
@@ -1777,7 +1770,7 @@
               64
             ],
             "hit": "click",
-            "cue": "U!"
+            "cue": "Under"
           },
           {
             "chunk": "dad",
@@ -1795,7 +1788,7 @@
               60
             ],
             "hit": null,
-            "cue": "D-E"
+            "cue": "DEfinitely"
           },
           {
             "chunk": "Gu",
@@ -1804,7 +1797,7 @@
               62
             ],
             "hit": "raspberry",
-            "cue": "GU"
+            "cue": "GUt"
           },
           {
             "chunk": "ate",
@@ -1823,10 +1816,10 @@
               60
             ],
             "hit": null,
-            "cue": "MA-LA"
+            "cue": "MALA"
           }
         ],
-        "shout": "C-I-U, DAD! D-E! GU, ATE, MALA!"
+        "shout": "City Is Under DAD, DEfinitely! GUt ATE MALA! GU-ATE-MALA!"
       }
     },
     {
@@ -1844,10 +1837,8 @@
         ]
       ],
       "traps": [
-        "GU then CI: the guys get in before the city gal (not 'Tegusi', not 'Teguchi').",
-        "CI with a C, like CIty.",
-        "GAL with an A (not 'gul').",
-        "Five chunks: TE-GU-CI-GAL-PA."
+        "GUys before the CIty GAL: GU then CI.",
+        "CI with a C, like CIty. GAL with an A."
       ],
       "story": {
         "countryCue": "HONDA-ras",
@@ -1861,7 +1852,7 @@
             "k": "country"
           },
           {
-            "t": "-ras hatchback holds ",
+            "t": "-ras car holds ",
             "k": "plain"
           },
           {
@@ -1901,12 +1892,12 @@
             "k": "chunk"
           },
           {
-            "t": ". Honk if you can breathe.",
+            "t": ".",
             "k": "plain"
           }
         ],
-        "text": "One tiny HONDA-ras hatchback holds TEn GUys, a CIty GAL and PA. Honk if you can breathe.",
-        "say": "One tiny Honda-ras hatchback holds ten guys, a city gal, and Pa. Honk if you can breathe."
+        "text": "One tiny HONDA-ras car holds TEn GUys, a CIty GAL and PA.",
+        "say": "One tiny Honda-ras car holds ten guys, a city gal, and Pa."
       },
       "picture": {
         "scene": "A tiny hatchback with five windows in a row. Each window holds one chunk: TE, GU, CI, GAL, PA. Arms, legs and squished faces press against the glass; the car sags and honks.",
@@ -1971,7 +1962,7 @@
               60
             ],
             "hit": null,
-            "cue": "TE"
+            "cue": "TEn"
           },
           {
             "chunk": "gu",
@@ -1980,7 +1971,7 @@
               62
             ],
             "hit": "honk",
-            "cue": "GU"
+            "cue": "GUys"
           },
           {
             "chunk": "ci",
@@ -1989,7 +1980,7 @@
               64
             ],
             "hit": "honk",
-            "cue": "CI"
+            "cue": "CIty"
           },
           {
             "chunk": "gal",
@@ -2010,7 +2001,7 @@
             "cue": "PA!"
           }
         ],
-        "shout": "TE! GU! CI! GAL! PA!"
+        "shout": "TEn GUys, a CIty GAL and PA! TE-GU-CI-GAL-PA!"
       }
     },
     {
@@ -2037,10 +2028,9 @@
         ]
       ],
       "traps": [
-        "C-I-U: City Is Under. I comes before U.",
-        "ciuDAD ends in the word DAD: D on both ends.",
-        "Don't drop the little DE (DEfinitely).",
-        "X in the middle of MÉ-X-ICO: X marks the spot."
+        "City Is Under DAD: C-I-U, I before U.",
+        "Don't drop DE (DEfinitely).",
+        "He sat on the X: MÉ-X-ICO."
       ],
       "story": {
         "countryCue": "MÉ-X-ICO",
@@ -2090,7 +2080,7 @@
             "k": "chunk"
           },
           {
-            "t": "finitely. The map said X marks the spot, so he sat on it: ",
+            "t": "finitely. He sat right on the X: ",
             "k": "plain"
           },
           {
@@ -2118,8 +2108,8 @@
             "k": "plain"
           }
         ],
-        "text": "MEXICO: the City Is Under DAD, DEfinitely. The map said X marks the spot, so he sat on it: MÉ-X-ICO.",
-        "say": "Mexico: the city is under Dad, definitely. The map said X marks the spot, so he sat on it.",
+        "text": "MEXICO: the City Is Under DAD, DEfinitely. He sat right on the X: MÉ-X-ICO.",
+        "say": "Mexico: the city is under Dad, definitely. He sat right on the X: México.",
         "fact": "Ciudad means 'city' in Spanish."
       },
       "picture": {
@@ -2157,7 +2147,7 @@
             "motion": "pulse"
           }
         ],
-        "caption": "City Is Under DAD, DEfinitely. X marks the squash."
+        "caption": "City Is Under DAD. He sat on the X."
       },
       "chant": {
         "bpm": 92,
@@ -2185,7 +2175,7 @@
               60
             ],
             "hit": "click",
-            "cue": "C!"
+            "cue": "City"
           },
           {
             "chunk": "i",
@@ -2194,7 +2184,7 @@
               62
             ],
             "hit": "click",
-            "cue": "I!"
+            "cue": "Is"
           },
           {
             "chunk": "u",
@@ -2203,7 +2193,7 @@
               64
             ],
             "hit": "click",
-            "cue": "U!"
+            "cue": "Under"
           },
           {
             "chunk": "dad",
@@ -2221,7 +2211,7 @@
               60
             ],
             "hit": null,
-            "cue": "D-E"
+            "cue": "DEfinitely"
           },
           {
             "chunk": "Mé",
@@ -2230,7 +2220,7 @@
               64
             ],
             "hit": null,
-            "cue": "M-E"
+            "cue": "M-É"
           },
           {
             "chunk": "x",
@@ -2252,7 +2242,7 @@
             "cue": "I-C-O"
           }
         ],
-        "shout": "C-I-U, DAD! D-E! M-E, X, I-C-O!"
+        "shout": "City Is Under DAD, DEfinitely! Sat on the X! MÉ-X-ICO!"
       }
     },
     {
@@ -2267,19 +2257,17 @@
         ]
       ],
       "traps": [
-        "Ends in AGUA, exactly like NicarAGUA: G-U-A (not 'gwa').",
-        "MAN + AGUA.",
-        "Three A's: mAnAguA."
+        "MAN + AGUA, spelled like the end of NicarAGUA."
       ],
       "story": {
         "countryCue": "Nicar-AGUA",
         "segments": [
           {
-            "t": "Nicar-AGUA",
+            "t": "NicarAGUA",
             "k": "country"
           },
           {
-            "t": " ends in water (agua). So toss a ",
+            "t": " ends in agua, water. So toss a ",
             "k": "plain"
           },
           {
@@ -2299,7 +2287,7 @@
             "k": "plain"
           }
         ],
-        "text": "Nicar-AGUA ends in water (agua). So toss a MAN in the AGUA. Belly flop!",
+        "text": "NicarAGUA ends in agua, water. So toss a MAN in the AGUA. Belly flop!",
         "say": "Nicaragua ends in agua, water. So toss a man in the agua. Belly flop!",
         "fact": "Agua is Spanish for water, and Managua really does sit on a big lake."
       },
@@ -2329,7 +2317,7 @@
             "motion": "wave"
           }
         ],
-        "caption": "A MAN in the AGUA (like NicarAGUA)."
+        "caption": "Toss a MAN in the AGUA."
       },
       "chant": {
         "bpm": 100,
@@ -2371,10 +2359,10 @@
               60
             ],
             "hit": "splash",
-            "cue": "A-GUA"
+            "cue": "AGUA!"
           }
         ],
-        "shout": "MAN! A-G-U-A!"
+        "shout": "A MAN in the AGUA! M-A-N, A-G-U-A! MANAGUA!"
       }
     },
     {
@@ -2401,10 +2389,9 @@
         ]
       ],
       "traps": [
-        "C-I-U: City Is Under. I comes before U.",
-        "ciuDAD ends in the word DAD: D on both ends.",
-        "Don't drop the little DE (DEfinitely).",
-        "Every vowel in PAN-A-MA is an A."
+        "City Is Under DAD: C-I-U, I before U.",
+        "Don't drop DE (DEfinitely).",
+        "PAN, A, MA: every vowel is an A."
       ],
       "story": {
         "countryCue": "PAN-A-MA",
@@ -2454,15 +2441,15 @@
             "k": "chunk"
           },
           {
-            "t": "finitely. He's corking the canal! One ",
+            "t": "finitely. He's stuck in the canal till a ",
             "k": "plain"
           },
           {
             "t": "PAN",
-            "k": "chunk"
+            "k": "trap"
           },
           {
-            "t": ", swung by ",
+            "t": " swung by ",
             "k": "plain"
           },
           {
@@ -2478,12 +2465,12 @@
             "k": "chunk"
           },
           {
-            "t": ", pops him loose.",
+            "t": " pops him out.",
             "k": "plain"
           }
         ],
-        "text": "PANAMA: the City Is Under DAD, DEfinitely. He's corking the canal! One PAN, swung by A MA, pops him loose.",
-        "say": "Panama: the city is under Dad, definitely. He's corking the canal! One pan, swung by a Ma, pops him loose.",
+        "text": "PANAMA: the City Is Under DAD, DEfinitely. He's stuck in the canal till a PAN swung by A MA pops him out.",
+        "say": "Panama: the city is under Dad, definitely. He's stuck in the canal till a pan swung by a Ma pops him out.",
         "fact": "The Panama Canal cuts across the country and links two oceans."
       },
       "picture": {
@@ -2521,7 +2508,7 @@
             "motion": "swing"
           }
         ],
-        "caption": "City Is Under DAD, DEfinitely. PAN + A + MA."
+        "caption": "City Is Under DAD. PAN, A, MA!"
       },
       "chant": {
         "bpm": 92,
@@ -2549,7 +2536,7 @@
               60
             ],
             "hit": "click",
-            "cue": "C!"
+            "cue": "City"
           },
           {
             "chunk": "i",
@@ -2558,7 +2545,7 @@
               62
             ],
             "hit": "click",
-            "cue": "I!"
+            "cue": "Is"
           },
           {
             "chunk": "u",
@@ -2567,7 +2554,7 @@
               64
             ],
             "hit": "click",
-            "cue": "U!"
+            "cue": "Under"
           },
           {
             "chunk": "dad",
@@ -2585,7 +2572,7 @@
               60
             ],
             "hit": null,
-            "cue": "D-E"
+            "cue": "DEfinitely"
           },
           {
             "chunk": "Pan",
@@ -2615,7 +2602,7 @@
             "cue": "MA!"
           }
         ],
-        "shout": "C-I-U, DAD! D-E! PAN, A, MA!"
+        "shout": "City Is Under DAD, DEfinitely! PAN, A, MA! PAN-A-MÁ!"
       }
     },
     {
@@ -2633,9 +2620,9 @@
         ]
       ],
       "traps": [
-        "One S: A + SUN. Never a double S.",
-        "C, not S or T: 'C? I'm ON it!'",
-        "Ends C-I-O-N."
+        "A + SUN: one S.",
+        "C from Cooked, not S or T.",
+        "Ends I-ON: I'm ON fire."
       ],
       "story": {
         "countryCue": "PARA-GUY",
@@ -2645,7 +2632,7 @@
             "k": "country"
           },
           {
-            "t": ", the parachute guy, lands on ",
+            "t": " parachutes onto ",
             "k": "plain"
           },
           {
@@ -2658,7 +2645,7 @@
           },
           {
             "t": "SUN",
-            "k": "trap"
+            "k": "chunk"
           },
           {
             "t": ". \"",
@@ -2669,7 +2656,7 @@
             "k": "trap"
           },
           {
-            "t": "? ",
+            "t": "ooked! ",
             "k": "plain"
           },
           {
@@ -2681,19 +2668,19 @@
             "k": "plain"
           },
           {
-            "t": "ON",
+            "t": "ÓN",
             "k": "chunk"
           },
           {
-            "t": " it!\" Too bad his pants are on fire.",
+            "t": " fire!\"",
             "k": "plain"
           }
         ],
-        "text": "PARA-GUY, the parachute guy, lands on A SUN. \"C? I'm ON it!\" Too bad his pants are on fire.",
-        "say": "Para-guy, the parachute guy, lands on a sun. See? I'm on it! Too bad his pants are on fire."
+        "text": "PARA-GUY parachutes onto A SUN. \"Cooked! I'm ÓN fire!\"",
+        "say": "Para-guy parachutes onto a sun. Cooked! I'm on fire!"
       },
       "picture": {
-        "scene": "A guy under a parachute lands feet-first on a big yellow sun. The letters S-U-N glow inside the sun. The C is a wide-open eye. The last two letters are on fire.",
+        "scene": "A guy under a parachute lands feet-first on a big yellow sun. The letters S-U-N glow inside the sun. The C is red-hot and steaming: cooked. The last two letters are on fire.",
         "backdrop": [
           "🪂",
           "☀️"
@@ -2722,8 +2709,8 @@
             "start": 4,
             "len": 1,
             "letters": "c",
-            "becomes": "The C is the outline of a wide-open eye (C = see)",
-            "emoji": "👁️",
+            "becomes": "The C glows red-hot and steams: cooked",
+            "emoji": "🥵",
             "motion": "pop"
           },
           {
@@ -2736,7 +2723,7 @@
             "motion": "shake"
           }
         ],
-        "caption": "A SUN. C? I'm ON it!"
+        "caption": "A SUN! Cooked! I'm ON fire!"
       },
       "chant": {
         "bpm": 104,
@@ -2782,7 +2769,7 @@
               64
             ],
             "hit": "ding",
-            "cue": "C!"
+            "cue": "Cooked!"
           },
           {
             "chunk": "i",
@@ -2791,7 +2778,7 @@
               64
             ],
             "hit": null,
-            "cue": "I"
+            "cue": "I'm"
           },
           {
             "chunk": "ón",
@@ -2800,10 +2787,10 @@
               60
             ],
             "hit": "boom",
-            "cue": "ON!"
+            "cue": "ON fire!"
           }
         ],
-        "shout": "A! SUN! C! I! O-N! One S, one C!"
+        "shout": "A SUN! Cooked! I'm ON fire! A-SUN-C-I-ÓN!"
       }
     },
     {
@@ -2818,10 +2805,10 @@
         ]
       ],
       "traps": [
-        "Spelled exactly like the bean: L-I-M-A (not 'Leema')."
+        "Spelled exactly like the LIMA bean: L-I-M-A (not \"Leema\")."
       ],
       "story": {
-        "countryCue": "PER-U (per you)",
+        "countryCue": "PER-U",
         "segments": [
           {
             "t": "Dinner in ",
@@ -2844,12 +2831,12 @@
             "k": "chunk"
           },
           {
-            "t": " bean per you. That's it. One bean. Chew slowly.",
+            "t": " bean PER yoU. That's it. Chew slowly.",
             "k": "plain"
           }
         ],
-        "text": "Dinner in PER-U: one LIMA bean per you. That's it. One bean. Chew slowly.",
-        "say": "Dinner in Per-you: one lima bean per you. That's it. One bean. Chew slowly.",
+        "text": "Dinner in PER-U: one LIMA bean PER yoU. That's it. Chew slowly.",
+        "say": "Dinner in Peru: one lima bean per you. That's it. Chew slowly.",
         "fact": "Lima beans are named after Lima, Peru."
       },
       "picture": {
@@ -2869,7 +2856,7 @@
             "motion": "bounce"
           }
         ],
-        "caption": "One LIMA bean PER U."
+        "caption": "One LIMA bean PER yoU."
       },
       "chant": {
         "bpm": 90,
@@ -2893,7 +2880,7 @@
               64
             ],
             "hit": "ding",
-            "cue": "L-I"
+            "cue": "LI"
           },
           {
             "chunk": "ma",
@@ -2902,10 +2889,10 @@
               60
             ],
             "hit": null,
-            "cue": "M-A"
+            "cue": "MA bean"
           }
         ],
-        "shout": "L-I-M-A! One bean!"
+        "shout": "One LIMA bean! L-I-M-A! LIMA!"
       }
     },
     {
@@ -2923,19 +2910,22 @@
         ]
       ],
       "traps": [
-        "JU-AN: U before A (not 'Jaun'). JUggle AN anchor.",
-        "J, not W or H.",
-        "pUerto → jUan: both have a U."
+        "JUggles AN: J-U-A-N, U before A (not \"Jaun\").",
+        "J, not W or H."
       ],
       "story": {
-        "countryCue": "Puerto Rico = rich port",
+        "countryCue": "PUERTO RICO",
         "segments": [
+          {
+            "t": "At the port in ",
+            "k": "plain"
+          },
           {
             "t": "PUERTO RICO",
             "k": "country"
           },
           {
-            "t": " = rich port. At the port, ",
+            "t": ", ",
             "k": "plain"
           },
           {
@@ -2943,7 +2933,7 @@
             "k": "chunk"
           },
           {
-            "t": " shows off: he'll ",
+            "t": " ",
             "k": "plain"
           },
           {
@@ -2951,21 +2941,20 @@
             "k": "trap"
           },
           {
-            "t": "ggle ",
+            "t": "ggles ",
             "k": "plain"
           },
           {
             "t": "AN",
-            "k": "chunk"
+            "k": "trap"
           },
           {
-            "t": " anchor. Bye-bye, toes.",
+            "t": " anchor.",
             "k": "plain"
           }
         ],
-        "text": "PUERTO RICO = rich port. At the port, SAN shows off: he'll JUggle AN anchor. Bye-bye, toes.",
-        "say": "Puerto Rico means rich port. At the port, San shows off: he'll juggle an anchor. Bye-bye, toes.",
-        "fact": "Puerto Rico means 'rich port' in Spanish."
+        "text": "At the port in PUERTO RICO, SAN JUggles AN anchor.",
+        "say": "At the port in Puerto Rico, San juggles an anchor."
       },
       "picture": {
         "scene": "A harbor. The U of JUAN is a deep U-shaped dock with a little boat bobbing inside it. Above A-N, two anchors spin through the air, juggled by a sailor with a halo.",
@@ -3002,7 +2991,7 @@
             "motion": "spin"
           }
         ],
-        "caption": "pUerto → jUan. JUggle AN anchor."
+        "caption": "SAN JUggles AN anchor."
       },
       "chant": {
         "bpm": 108,
@@ -3043,7 +3032,7 @@
               67
             ],
             "hit": "boing",
-            "cue": "J-U!"
+            "cue": "JUggles"
           },
           {
             "chunk": "an",
@@ -3052,10 +3041,10 @@
               64
             ],
             "hit": "clang",
-            "cue": "A-N!"
+            "cue": "AN anchor!"
           }
         ],
-        "shout": "J-U! A-N! U like Puerto!"
+        "shout": "SAN JUggles AN anchor! J-U-A-N! SAN JUAN!"
       }
     },
     {
@@ -3070,27 +3059,22 @@
         ]
       ],
       "traps": [
-        "Ends in RID: R-I-D (not 'Madred', not 'Madrit').",
-        "MAD + RID: two English words, each ending in D."
+        "MAD + RID: two English words, each ending in D (not \"Madred\")."
       ],
       "story": {
         "countryCue": "S-PAIN",
         "segments": [
           {
-            "t": "S-",
-            "k": "plain"
-          },
-          {
-            "t": "PAIN",
+            "t": "S-PAIN",
             "k": "country"
           },
           {
-            "t": "! You sat on a cactus. Now you're ",
+            "t": "! You sat on a cactus. You're ",
             "k": "plain"
           },
           {
             "t": "MAD",
-            "k": "chunk"
+            "k": "trap"
           },
           {
             "t": ". Get ",
@@ -3101,12 +3085,12 @@
             "k": "trap"
           },
           {
-            "t": " of the needles, one at a time.",
+            "t": " of the needles.",
             "k": "plain"
           }
         ],
-        "text": "S-PAIN! You sat on a cactus. Now you're MAD. Get RID of the needles, one at a time.",
-        "say": "S-pain! You sat on a cactus. Now you're mad. Get rid of the needles, one at a time."
+        "text": "S-PAIN! You sat on a cactus. You're MAD. Get RID of the needles.",
+        "say": "S-pain! You sat on a cactus. You're mad. Get rid of the needles."
       },
       "picture": {
         "scene": "M-A-D is red, with angry eyebrows on the M and steam puffing out. Over R-I-D, tweezers pluck cactus needles off the letters and flick them into a bin.",
@@ -3134,7 +3118,7 @@
             "motion": "pop"
           }
         ],
-        "caption": "S-PAIN makes you MAD. Get RID of it."
+        "caption": "You're MAD. Get RID of the needles."
       },
       "chant": {
         "bpm": 100,
@@ -3166,7 +3150,7 @@
             "cue": "RID!"
           }
         ],
-        "shout": "M-A-D! R-I-D!"
+        "shout": "MAD! Get RID of them! M-A-D, R-I-D! MADRID!"
       }
     },
     {
@@ -3181,19 +3165,18 @@
         ]
       ],
       "traps": [
-        "MONTE ends in E (not 'Monta' or 'Monti').",
-        "Then the plain English word VIDEO.",
-        "One word, no space."
+        "MONTE ends in E: the summit flag sits on the E.",
+        "Then the plain English word VIDEO. One word."
       ],
       "story": {
-        "countryCue": "U-R-U-GUAY (you are a guy)",
+        "countryCue": "URU-GUY",
         "segments": [
           {
-            "t": "U-R-U-GUAY",
+            "t": "URU-GUY",
             "k": "country"
           },
           {
-            "t": " = \"you are a guy\" with a channel. He climbs a ",
+            "t": " the YouTuber climbs a ",
             "k": "plain"
           },
           {
@@ -3201,7 +3184,7 @@
             "k": "trap"
           },
           {
-            "t": " (mountain) to film one ",
+            "t": ", a mountain, to film one ",
             "k": "plain"
           },
           {
@@ -3209,16 +3192,16 @@
             "k": "chunk"
           },
           {
-            "t": ": ten hours of burping.",
+            "t": " of himself burping.",
             "k": "plain"
           }
         ],
-        "text": "U-R-U-GUAY = \"you are a guy\" with a channel. He climbs a MONTE (mountain) to film one VIDEO: ten hours of burping.",
-        "say": "U, R, U, guy: you are a guy with a channel. He climbs a monte, a mountain, to film one video: ten hours of burping.",
+        "text": "URU-GUY the YouTuber climbs a MONTE, a mountain, to film one VIDEO of himself burping.",
+        "say": "Uru-guy the YouTuber climbs a monte, a mountain, to film one video of himself burping.",
         "fact": "Monte is a Spanish word for a hill or mountain."
       },
       "picture": {
-        "scene": "The M is a snowy twin-peaked mountain. A guy on the peak holds a selfie stick. The E of MONTE carries a summit flag. The final O is a round play button. A 'LIVE' badge blinks.",
+        "scene": "The M is a snowy twin-peaked mountain. A guy on the peak holds a selfie stick. The E of MONTE carries a summit flag. The final O is a round play button. A \"LIVE\" badge blinks.",
         "backdrop": [
           "🤳",
           "🔴"
@@ -3252,7 +3235,7 @@
             "motion": "pop"
           }
         ],
-        "caption": "MONTE (mountain) + VIDEO."
+        "caption": "Climb a MONTE. Film a VIDEO."
       },
       "chant": {
         "bpm": 112,
@@ -3281,7 +3264,7 @@
               64
             ],
             "hit": null,
-            "cue": "MON-TE"
+            "cue": "MONTE (mountain)"
           },
           {
             "chunk": "video",
@@ -3292,10 +3275,10 @@
               67
             ],
             "hit": "ding",
-            "cue": "VI-DE-O"
+            "cue": "VIDEO!"
           }
         ],
-        "shout": "MONTE, with an E! VIDEO!"
+        "shout": "Climb a MONTE! Film a VIDEO! MONTE-VIDEO!"
       }
     },
     {
@@ -3312,15 +3295,14 @@
         ]
       ],
       "traps": [
-        "CA comes twice: CA-ra-CA-s.",
-        "C's, not K's.",
-        "One R. Ends in a single S: the hiss."
+        "CA comes twice: CA-RA-CA-S. C's, not K's.",
+        "Ends in one S: the tire hiss."
       ],
       "story": {
         "countryCue": "VAN-ezuela",
         "segments": [
           {
-            "t": "A rusty van in ",
+            "t": "The rusty ",
             "k": "plain"
           },
           {
@@ -3328,7 +3310,7 @@
             "k": "country"
           },
           {
-            "t": "-ezuela tries to start: \"",
+            "t": "-ezuela van won't start: \"",
             "k": "plain"
           },
           {
@@ -3360,12 +3342,12 @@
             "k": "chunk"
           },
           {
-            "t": "sss.\" Everybody out and push.",
+            "t": "sss.\"",
             "k": "plain"
           }
         ],
-        "text": "A rusty van in VAN-ezuela tries to start: \"CA... RA... CA...\" Then the tire goes \"Ssss.\" Everybody out and push.",
-        "say": "A rusty van in Van-ezuela tries to start: ca... ra... ca... Then the tire goes sss. Everybody out and push."
+        "text": "The rusty VAN-ezuela van won't start: \"CA... RA... CA...\" Then the tire goes \"Ssss.\"",
+        "say": "The rusty Van-ezuela van won't start: Ca... ra... ca... Then the tire goes sss."
       },
       "picture": {
         "scene": "A rusty van coughs out exhaust puffs. Each puff holds a chunk: CA, RA, CA. The two CA puffs are identical. The final S is a wiggly jet of air hissing from a flat tire.",
@@ -3434,7 +3416,7 @@
               60
             ],
             "hit": "crank",
-            "cue": "CA"
+            "cue": "CA..."
           },
           {
             "chunk": "ra",
@@ -3443,7 +3425,7 @@
               62
             ],
             "hit": null,
-            "cue": "RA"
+            "cue": "RA..."
           },
           {
             "chunk": "ca",
@@ -3452,7 +3434,7 @@
               60
             ],
             "hit": "crank",
-            "cue": "CA"
+            "cue": "CA..."
           },
           {
             "chunk": "s",
@@ -3464,7 +3446,7 @@
             "cue": "Ssss"
           }
         ],
-        "shout": "CA! RA! CA! S! Two CAs!"
+        "shout": "CA! RA! CA! Ssss! CA-RA-CAS!"
       }
     }
   ]
