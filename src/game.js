@@ -499,7 +499,7 @@ export function createGame({ audio, fx, maps, fast = false }) {
         const res = await ask(c, { mode: 'test', timing: true, prompt: `Question ${i + 1}: spell the capital. No hints, one try.` });
         run.elapsed += q.t;
         const ok = res.ok;
-        setCard(c.id, review(card(c.id), ok, Date.now()));
+        setCard(c.id, review(card(c.id), ok, Date.now(), { proven: !retry }));
         marks[i] = 'done'; setDots(list.length, i + 1, marks);
         if (ok) run.correct++; else run.missed.push({ id: c.id, typed: res.text });
         audio.tick(); input.value = ''; setFeedback('<div class="fb-title neutral">Locked in</div>');

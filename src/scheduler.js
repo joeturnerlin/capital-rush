@@ -17,8 +17,8 @@ function dueDate(card) {
 
 export const newCard = () => ({ box: 0, seen: false, dueAt: 0, lastAt: 0, right: 0, wrong: 0 });
 
-/** Apply one graded answer. Returns a new card. */
-export function review(card, correct, now, { hinted = false } = {}) {
+/** Apply one graded answer. Returns a new card. `proven`: a right answer on the Wednesday Test (no hints, one try) masters the card. */
+export function review(card, correct, now, { hinted = false, proven = false } = {}) {
   const c = { ...card, seen: true, lastAt: now, dueAt: dueDate(card) };
   if (correct) {
     c.right += 1;
@@ -28,6 +28,10 @@ export function review(card, correct, now, { hinted = false } = {}) {
     if (!hinted && (card.box < 2 || now >= halfway)) {
       c.box = Math.min(MAX_BOX, card.box + 1);
       c.dueAt = now + INTERVALS_MIN[c.box] * MIN;
+    }
+    if (proven && !hinted && c.box < 4) {
+      c.box = 4;
+      c.dueAt = now + INTERVALS_MIN[4] * MIN;
     }
   } else {
     c.wrong += 1;
